@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMFIS 2026 — Mon planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:#2A1155;
+  --violet2:#4B2E9E;
+  --rouge:#F0362A;
+  --jaune:#FFC800;
+  --craie:#FBF7F2;
+  --encre:#1A1030;
+  --gris:#6C6483;
+  --ligne:#E4DED6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--violet);
+  color:var(--encre);
+  font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:15px;
+  line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.disp{font-family:'Archivo Black','Archivo',system-ui,sans-serif;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+.wrap{max-width:1500px;margin:0 auto;padding:0 16px 80px}
+
+/* ---------- header ---------- */
+header{padding:28px 0 18px}
+.kicker{
+  display:inline-block;background:var(--rouge);color:#fff;
+  font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  padding:6px 14px 5px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+h1{color:#fff;font-size:clamp(30px,6vw,58px);line-height:.92;margin:12px 0 8px}
+h1 em{font-style:normal;color:var(--jaune)}
+.sub{color:#C9BEE6;max-width:60ch;font-size:14px}
+
+/* ---------- day tabs ---------- */
+.days{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.day{
+  border:0;cursor:pointer;background:#3A1E77;color:#CDBDF2;
+  font-family:'Archivo Black',sans-serif;text-transform:uppercase;letter-spacing:.01em;
+  font-size:15px;padding:12px 22px 11px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
+  transition:background .15s,color .15s;
+}
+.day:hover{background:#4B2E9E;color:#fff}
+.day[aria-selected="true"]{background:var(--jaune);color:var(--violet)}
+.day small{display:block;font-family:'Archivo',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.1em;opacity:.75}
+
+/* ---------- toolbar ---------- */
+.tools{
+  background:#3A1E77;border-radius:2px;padding:14px 16px;margin:14px 0 20px;
+  display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;
+}
+.tgroup{display:flex;flex-direction:column;gap:7px}
+.tlabel{color:#A895D6;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  border:1px solid #6A55B0;background:transparent;color:#DCD2F5;cursor:pointer;
+  font-family:'Archivo',sans-serif;font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;
+}
+.chip:hover{border-color:var(--jaune);color:#fff}
+.chip[aria-pressed="true"]{background:var(--jaune);border-color:var(--jaune);color:var(--violet)}
+.chip.solo[aria-pressed="true"]{background:var(--rouge);border-color:var(--rouge);color:#fff}
+input[type=search]{
+  background:#200E44;border:1px solid #6A55B0;color:#fff;border-radius:99px;
+  padding:7px 14px;font-family:inherit;font-size:13px;min-width:230px;
+}
+input[type=search]::placeholder{color:#8E7DC2}
+.count{color:#A895D6;font-size:12px;align-self:center;margin-left:auto;font-weight:600}
+
+/* ---------- slot band (signature) ---------- */
+.slot{margin:0 0 10px}
+.slotbar{
+  background:var(--rouge);color:#fff;display:inline-block;
+  font-family:'Archivo Black',sans-serif;font-size:16px;text-transform:uppercase;
+  padding:8px 26px 7px 14px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);
+}
+.slotbar.soir{background:var(--violet2)}
+.slotnote{color:#B7A8E0;font-size:12px;margin:6px 2px 8px;font-weight:600}
+
+/* ---------- grid view ---------- */
+.scroller{overflow-x:auto;background:var(--craie);border-radius:2px;padding:0 0 2px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th.venue{
+  background:var(--encre);color:#fff;font-family:'Archivo Black',sans-serif;
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;
+  padding:9px 8px;text-align:left;vertical-align:bottom;width:calc(100%/var(--cols));
+  position:sticky;top:0;z-index:2;border-right:1px solid #3a2c5e;
+}
+td{border-right:1px solid var(--ligne);border-bottom:1px solid var(--ligne);vertical-align:top;padding:6px;width:calc(100%/var(--cols))}
+td:last-child,th:last-child{border-right:0}
+
+/* ---------- event card ---------- */
+.ev{
+  border-left:4px solid var(--gris);background:#fff;padding:8px 9px 9px;margin-bottom:6px;
+  cursor:pointer;position:relative;transition:transform .1s,box-shadow .1s;
+}
+.ev:last-child{margin-bottom:0}
+.ev:hover{transform:translateY(-1px);box-shadow:0 4px 0 rgba(26,16,48,.12)}
+.ev:focus-visible{outline:3px solid var(--violet2);outline-offset:2px}
+.ev .hh{font-size:10.5px;font-weight:700;color:var(--gris);letter-spacing:.05em}
+.ev .kind{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ev .ti{font-family:'Archivo',sans-serif;font-weight:700;font-size:13.5px;line-height:1.22;margin:3px 0 4px;text-transform:none;letter-spacing:0}
+.ev .pp{font-size:11.5px;color:#4A4260;line-height:1.3}
+.ev .lieu{display:none;font-size:10.5px;font-weight:700;color:var(--violet2);text-transform:uppercase;letter-spacing:.05em;margin-top:5px}
+.ev .th{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-top:6px;background:#EFEAF9;color:#3B2C6B}
+.ev.pick{background:#FFF7D6;border-left-color:var(--jaune)}
+.ev.pick::after{content:"★";position:absolute;top:6px;right:7px;color:#D9A200;font-size:13px}
+.ev.past{opacity:.34}
+
+/* ---------- list view ---------- */
+.list .ev{border-left-width:5px;padding:11px 12px}
+.list .ev .lieu{display:block}
+.list .slotgrid{background:var(--craie);padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.list .ev .ti{font-size:15px}
+
+/* ---------- continu ---------- */
+.continu{background:#3A1E77;color:#E4DBFA;padding:14px 16px;margin-top:14px;border-left:5px solid var(--jaune)}
+.continu h3{color:var(--jaune);font-size:12px;letter-spacing:.14em;margin:0 0 8px}
+.continu ul{margin:0;padding-left:18px;font-size:13px}
+.continu li{margin-bottom:4px}
+.continu b{color:#fff}
+
+/* ---------- fiches de préparation ---------- */
+.fiche{background:var(--craie);border-left:6px solid var(--jaune);padding:18px 22px 20px;margin:10px 0 0}
+.fh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.fk{color:#fff;font-family:'Archivo Black',sans-serif;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px 3px}
+.ft{font-family:'Archivo Black',sans-serif;font-size:14px;color:var(--encre)}
+.fl{font-size:11.5px;font-weight:700;color:var(--violet2);text-transform:uppercase;letter-spacing:.05em}
+.fti{font-family:'Archivo Black',sans-serif;font-size:clamp(19px,3vw,26px);line-height:1.05;margin:0 0 10px;color:var(--violet);text-transform:none;letter-spacing:-.01em}
+.fti i{font-style:italic}
+.conflit{background:#FFE4E1;border-left:4px solid var(--rouge);padding:8px 12px;font-size:13px;font-weight:600;color:#8C1A12;margin:0 0 14px}
+.fbody{font-size:14.5px;line-height:1.55;max-width:78ch}
+.fbody h4{font-family:'Archivo Black',sans-serif;font-size:11px;letter-spacing:.14em;color:var(--rouge);text-transform:uppercase;margin:18px 0 6px}
+.fbody p{margin:0 0 10px}
+.fbody ul{margin:0 0 10px;padding-left:20px}
+.fbody li{margin-bottom:5px}
+.fbody b{color:var(--violet)}
+
+/* ---------- my selection ---------- */
+.mine{position:sticky;bottom:0;background:var(--jaune);color:var(--violet);padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:5;box-shadow:0 -4px 0 rgba(0,0,0,.15)}
+.mine b{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.mine button{border:2px solid var(--violet);background:transparent;color:var(--violet);font-family:'Archivo',sans-serif;font-weight:700;font-size:12px;padding:5px 12px;cursor:pointer;border-radius:99px}
+.mine button:hover{background:var(--violet);color:var(--jaune)}
+.mine .lst{font-size:12.5px;flex:1;min-width:200px}
+.empty{padding:26px;text-align:center;color:var(--gris);background:var(--craie);font-size:13px}
+footer{color:#9F8FCE;font-size:11.5px;padding:26px 2px 0;line-height:1.6}
+@media(max-width:760px){
+  .scroller{padding-bottom:8px}
+  .count{width:100%;margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="kicker">Châteauneuf-sur-Isère · 20 → 23 août 2026</span>
+  <h1>AMFIS 2026<br><em>mon planning</em></h1>
+  <p class="sub">Tout le programme des jeudi&nbsp;20 (rappel), vendredi&nbsp;21, samedi&nbsp;22 et dimanche&nbsp;23. Cliquez sur un événement pour l'ajouter à votre sélection.</p>
+</header>
+
+<div class="days" role="tablist" id="days"></div>
+
+<div class="tools">
+  <div class="tgroup">
+    <span class="tlabel">Affichage</span>
+    <div class="chips">
+      <button class="chip" data-view="grid" aria-pressed="true">Grille par salle</button>
+      <button class="chip" data-view="list" aria-pressed="false">Liste détaillée</button>
+    </div>
+  </div>
+  <div class="tgroup">
+    <span class="tlabel">Format</span>
+    <div class="chips" id="kinds"></div>
+  </div>
+  <div class="tgroup">
+    <span class="tlabel">Thème</span>
+    <div class="chips" id="themes"></div>
+  </div>
+  <div class="tgroup">
+    <span class="tlabel">Recherche</span>
+    <div class="chips">
+      <input type="search" id="q" placeholder="Titre, intervenant·e, salle…">
+      <button class="chip solo" id="onlyPicked" aria-pressed="false">★ Ma sélection</button>
+      <button class="chip solo" id="fromArrival" aria-pressed="true">Dès mon arrivée (ven. 17h)</button>
+    </div>
+  </div>
+  <span class="count" id="count"></span>
+</div>
+
+<main id="board"></main>
+
+<footer>
+  Source&nbsp;: programme officiel AMFIS 2026 (PDF). Salles abrégées&nbsp;: les conférences portent des noms de figures révolutionnaires — Louise&nbsp;Michel (amphithéâtre du Palais des congrès), Louise-Félicité de Kéralio, Gracchus Babeuf, Jeanne Deroin, Jeanne et Paulette Nardal, Flora Tristan, Pauline Léon, John Oswald, Jean-Baptiste Belley, Jean-Baptiste Drouet, Anne-Josèphe Théroigne.<br>
+  Infos pratiques&nbsp;: site ouvert 9h–0h15 (ven./sam.), dernière entrée 21h, toute sortie définitive à partir de 21h30. Dimanche 9h–14h, ouvert à tous sans inscription. Navettes gratuites gare Valence TGV / Valence ville / Bourg-lès-Valence ↔ Ô Lac. Urgences &amp; VSS&nbsp;: 07 87 13 39 88.
+</footer>
+</div>
+
+<div class="mine">
+  <b>Ma sélection <span id="nsel">0</span></b>
+  <span class="lst" id="sellist">Aucun événement retenu pour l'instant.</span>
+  <button id="copy">Copier</button>
+  <button id="clear">Vider</button>
+</div>
+
+<script>
+const VENUES = ["Amphithéâtre Louise Michel","Louise-Félicité de Kéralio","Gracchus Babeuf","Jeanne Deroin","Jeanne et Paulette Nardal","Flora Tristan","Pauline Léon","John Oswald","Jean-Baptiste Belley","Jean-Baptiste Drouet","Anne-Josèphe Théroigne","Petite scène","Grande scène","Village du livre","Autres lieux"];
+const SHORT = {"Amphithéâtre Louise Michel":"Amphi L. Michel","Louise-Félicité de Kéralio":"L.-F. de Kéralio","Gracchus Babeuf":"G. Babeuf","Jeanne Deroin":"J. Deroin","Jeanne et Paulette Nardal":"J. & P. Nardal","Flora Tristan":"F. Tristan","Pauline Léon":"P. Léon","John Oswald":"J. Oswald","Jean-Baptiste Belley":"J.-B. Belley","Jean-Baptiste Drouet":"J.-B. Drouet","Anne-Josèphe Théroigne":"A.-J. Théroigne","Petite scène":"Petite scène","Grande scène":"Grande scène","Village du livre":"Village du livre","Autres lieux":"Autres lieux"};
+const KCOL = {"Temps fort":"#F0362A","Grand entretien":"#1E4FD8","Conférence":"#E07A00","Formation":"#C81E1E","Culture":"#7A2BD1","Cinéma":"#7A2BD1","Concert":"#D6207E","Fête":"#5BB318","Parole aux luttes":"#0E9E8F","Présentation":"#1FA9D6","Dédicace":"#128A4B","Émission":"#1FA9D6","Meeting":"#F0362A","Enfants":"#5BB318","Formation élu·es":"#1E4FD8","Exposition":"#7A2BD1"};
+
+// d: jeu|ven|sam|dim — s: clé de créneau — t: horaire — l: lieu — k: format — th: thème — ti: titre — p: intervenant·es
+const E = [
+/* ============ JEUDI 20 (rappel) ============ */
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Jeanne Deroin",k:"Conférence",th:"Justice",ti:"Démocratiser la justice",p:"Célia Gissinger-Bosse · Benjamin Fiorini · Ugo Bernalicis"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Louise-Félicité de Kéralio",k:"Conférence",th:"Antifascisme",ti:"L'ère du suprémacisme",p:"Sylvie Laurent · Norman Ajari · Raphaël Arnault"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Jean-Baptiste Drouet",k:"Formation",th:"Militer",ti:"Les bases du graphisme pour militer",p:"Romain Spychala · Héloïse"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Pauline Léon",k:"Formation",th:"Militer",ti:"Qu'est-ce que la France insoumise ?",p:"Francis Parny"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Gracchus Babeuf",k:"Formation",th:"Militer",ti:"Présentation du service d'ordre",p:"Membres du service d'ordre"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Jeanne et Paulette Nardal",k:"Formation",th:"Antiracisme",ti:"Race, racisme et antiracisme",p:"Imane El Hamzaoui · Danièle Obono"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Jean-Baptiste Belley",k:"Formation",th:"Idées",ti:"Introduction au matérialisme historique",p:"Stathis Kouvélakis"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Flora Tristan",k:"Formation",th:"Féminisme",ti:"Genre et féminisme",p:"Fanny Gallot"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"John Oswald",k:"Formation",th:"Économie",ti:"Contrer l'économie dominante grâce aux Mélenchonomics",p:"Éric Berr"},
+{d:"jeu",s:"13h30 – 15h",t:"13h30–15h",l:"Anne-Josèphe Théroigne",k:"Formation",th:"Idées",ti:"L'ère du peuple",p:"Antoine Salles-Papou"},
+{d:"jeu",s:"15h – 15h30",t:"15h–15h30",l:"Petite scène",k:"Présentation",th:"Élu·es",ti:"Un trimestre de communalisme insoumis",p:"Maxime Da Silva · Marie Quinton"},
+{d:"jeu",s:"15h – 15h30",t:"15h–17h",l:"Amphithéâtre Louise Michel",k:"Cinéma",th:"International",ti:"L'Affaire Abdallah (Pierre Carles) + débat",p:"Annie Gonzalez · Andrée Taurinya"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–16h15",l:"Village du livre",k:"Dédicace",th:"Antifascisme",ti:"Norman Ajari — Technofascisme",p:"Norman Ajari"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Gracchus Babeuf",k:"Conférence",th:"Santé",ti:"Démarchandiser la santé",p:"Laure Pitti · Rozenn Le Saint · Damien Maudet"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"John Oswald",k:"Conférence",th:"Travail",ti:"Des droits nouveaux pour les travailleurs",p:"Guillaume Etiévant · Lynda-May Azibi · Bérenger Cernon"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Louise-Félicité de Kéralio",k:"Formation",th:"Écologie",ti:"La planification écologique",p:"Claire Lejeune"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Jean-Baptiste Belley",k:"Formation",th:"Idées",ti:"Introduction au matérialisme historique",p:"Stathis Kouvélakis"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Jean-Baptiste Drouet",k:"Formation",th:"Féminisme",ti:"Lutter contre les violences sexistes et sexuelles",p:"Comité de suivi contre les VSS (CVSS)"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Jeanne Deroin",k:"Formation",th:"Médias",ti:"Militer sur les réseaux sociaux",p:"Camille Noury · Antoine Léaument"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Jeanne et Paulette Nardal",k:"Formation",th:"Antiracisme",ti:"Race, racisme et antiracisme",p:"Imane El Hamzaoui · Danièle Obono"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Anne-Josèphe Théroigne",k:"Formation",th:"Économie",ti:"L'économie selon Marx",p:"Clément Carbonnier"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Pauline Léon",k:"Formation",th:"Institutions",ti:"République et républicanisme",p:"Pierre Crétois · Pierre-Yves Cadalen"},
+{d:"jeu",s:"15h30 – 17h",t:"15h30–17h",l:"Flora Tristan",k:"Formation",th:"Campagne",ti:"Rechercher les 500 parrainages pour la présidentielle",p:"Guilhem Serieys · Séverine Véziès"},
+{d:"jeu",s:"15h30 – 17h",t:"16h30–17h15",l:"Village du livre",k:"Dédicace",th:"Idées",ti:"Jean-Christophe Sellin — Le manifeste du parti communiste",p:"Jean-Christophe Sellin"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Culture",ti:"L'art comme outil de lutte décoloniale",p:"Olivier Marboeuf · Rébecca Chaillon · Mathilde Louvain"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Louise-Félicité de Kéralio",k:"Conférence",th:"Santé",ti:"Les nouvelles formes de sécurités sociales",p:"Alban Beaudouin · Benjamin Ferras · Mariella Espriet · Rozenn Le Saint · Hadrien Clouet"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Jeanne Deroin",k:"Conférence",th:"Logement",ti:"Après le fossoyeur Macron, une politique du logement pour toutes et tous",p:"Manuel Domergue · Bérangère Grisoni · Sandrine Nosbé · Cassandre Bliot"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Anne-Josèphe Théroigne",k:"Formation",th:"Médias",ti:"Comment créer son média ?",p:"Hedi · Suline Astreide · Hicham Madani"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Jean-Baptiste Drouet",k:"Formation",th:"Militer",ti:"Maîtriser les bases de la photographie",p:"Claire Jacquin"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Jean-Baptiste Belley",k:"Formation",th:"Militer",ti:"Prendre la parole en public",p:"Sophie de La Rochefoucauld"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"John Oswald",k:"Formation",th:"Militer",ti:"Qu'est-ce que la France insoumise ?",p:"Danièle Obono"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Flora Tristan",k:"Formation",th:"Féminisme",ti:"Genre et féminisme",p:"Fanny Gallot"},
+{d:"jeu",s:"17h30 – 19h",t:"17h30–19h",l:"Pauline Léon",k:"Formation",th:"Économie",ti:"Contrer l'économie dominante grâce aux Mélenchonomics",p:"Éric Berr"},
+{d:"jeu",s:"Soirée",t:"19h15–19h45",l:"Petite scène",k:"Présentation",th:"Campagne",ti:"Mot d'accueil des AMFIS",p:"Manuel Bompard · Clémence Guetté · Bastien Lachaud"},
+{d:"jeu",s:"Soirée",t:"20h15–20h30",l:"Petite scène",k:"Fête",th:"Culture",ti:"Drag Show",p:"Emily Tante · Elvis · Rico Loscopia · Zanni Lalune"},
+{d:"jeu",s:"Soirée",t:"21h–22h30",l:"Amphithéâtre Louise Michel",k:"Cinéma",th:"Culture",ti:"Viewing Party — Drag Race France (demi-finale)",p:"En présence d'Emily Tante"},
+{d:"jeu",s:"Soirée",t:"21h–22h30",l:"Grande scène",k:"Concert",th:"Culture",ti:"Yann Tiersen (DJ set)",p:"Yann Tiersen"},
+{d:"jeu",s:"Soirée",t:"21h30–23h",l:"Autres lieux",k:"Conférence",th:"Sciences",ti:"Nuit des étoiles — Esplanade",p:"Pauline Zarrouk · Sébastien Carassou · Arnaud Saint-Martin"},
+
+/* ============ VENDREDI 21 ============ */
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Louise-Félicité de Kéralio",k:"Temps fort",th:"Idées",ti:"Pour une politique de l'amitié : le nouveau livre de Clémence Guetté",p:"Clémence Guetté · animé par Ariane Vaquette"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Jeanne Deroin",k:"Conférence",th:"Économie",ti:"Désarmer la finance, réarmer la production",p:"Mathias Thépot · Ève Rescanières · David Blaise · Aurélie Trouvé"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Institutions",ti:"Une nouvelle République et de nouveaux droits : maintenant, la 6e République !",p:"Nathalie Godard · Kevin-Bhema Vacher · Emmanuelle Jourdan-Chartier · Gabrielle Cathala"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"John Oswald",k:"Conférence",th:"Sciences",ti:"Sortir de l'astrocapitalisme ! Accélérer la bifurcation",p:"Irénée Régnauld · Pauline Zarrouk · Arnaud Saint-Martin"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Flora Tristan",k:"Conférence",th:"Enfance",ti:"En finir avec l'adultisme",p:"Léana Dubourg · Romane Valot Sénard · Emmanuelle Araujo Calçada · Gabriel Allegret · Marianne Maximi"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Santé",ti:"Santé mentale : repolitiser la souffrance et la santé psychique",p:"Camille Teste · Benjamin Gavrois · François Gonon · Mobina Shameli"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Gracchus Babeuf",k:"Conférence",th:"Écologie",ti:"En finir avec l'accaparement de l'eau",p:"Nicolas Celnik · Charlène Descollonges · Gabriel Amard"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Jean-Baptiste Belley",k:"Conférence",th:"Médias",ti:"Nouvelle France, nouveaux médias",p:"Lumi · Éléonore Duplay · Grande Bavardeuse · Aurélien Saintoul"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Pauline Léon",k:"Conférence",th:"International",ti:"Après l'Iran, nouvel ordre mondial : l'impasse étatsunienne",p:"Peter Mertens · Benjamin Bürbaumer · Nadège Abomangoli"},
+{d:"ven",s:"10h – 11h30",t:"10h–11h30",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Antifascisme",ti:"Le tournant ultralibéral du RN ?",p:"Thierry Juny · Stefano Palombarini · Marina Mesure"},
+{d:"ven",s:"11h30 – 13h15",t:"11h30–12h15",l:"Village du livre",k:"Dédicace",th:"Idées",ti:"Clémence Guetté — Pour une politique de l'amitié",p:"Clémence Guetté"},
+{d:"ven",s:"11h30 – 13h15",t:"11h45–12h15",l:"Petite scène",k:"Parole aux luttes",th:"Travail",ti:"Face à la finance prédatrice, les luttes des salarié·es !",p:"Jean-Claude Garcia · Didier Chaix · Ève Rescanières · Aurélie Trouvé"},
+{d:"ven",s:"11h30 – 13h15",t:"12h30–13h15",l:"Village du livre",k:"Dédicace",th:"Économie",ti:"Éric Berr — Mélenchonomics",p:"Éric Berr"},
+{d:"ven",s:"11h30 – 13h15",t:"12h30–13h15",l:"Petite scène",k:"Fête",th:"Institutions",ti:"Fête de la Déclaration des Droits de l'Homme et du Citoyen",p:"Antoine Léaument"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Amphithéâtre Louise Michel",k:"Temps fort",th:"Économie",ti:"Faut-il interdire les milliardaires ?",p:"Cyrielle Chatelain · Usul · Raphaël Pradeau · Manon Aubry"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Louise-Félicité de Kéralio",k:"Grand entretien",th:"Culture",ti:"Grand entretien avec Adèle Yon",p:"Adèle Yon · Anaïs Belouassa Cherifi"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Jean-Baptiste Drouet",k:"Formation",th:"Campagne",ti:"Réussir son porte-à-porte",p:"Clarence MacDougall"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"John Oswald",k:"Conférence",th:"International",ti:"L'externalisation des frontières et ses morts",p:"Faustine Caron · Pierre Micheletti · Didier Fassin · Léa Balage El Mariky · Damien Carême"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Jean-Baptiste Belley",k:"Conférence",th:"Écologie",ti:"Des transports sans pétrole ?",p:"Aurélien Bigo · Sylvie Landriève · Karima Delli · Sylvain Carrière"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Écologie",ti:"La mer : une nouvelle frontière de l'humanité",p:"Laure Tallonneau · Morgane Querel · Clément Sénéchal · Pierre-Yves Cadalen"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Gracchus Babeuf",k:"Conférence",th:"Ruralité",ti:"Nouvelle France, nouvelles ruralités",p:"Anton Paumelle · Emma Conquet · Karen Erodi"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Pauline Léon",k:"Conférence",th:"Éducation",ti:"Marchandisation de l'enseignement supérieur : comment l'État finance-t-il le privé ?",p:"Claire Marchal · Mathis d'Aquino · Jérôme Legavre · Marie Mesmeur"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Flora Tristan",k:"Conférence",th:"Féminisme",ti:"Nouvelle France, nouvelles familles",p:"Vanina Mozziconacci · Mariama Soiby · Morgane Massard · Sarah Legrain"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Antiracisme",ti:"Santé, alimentation : les injustices écologiques, un enjeu décolonial et antiraciste",p:"Sarah-Maria Hammou · Mélissa Mialon · Sophia Orachunwong-Pochet · Anne Stambach-Terrenoir"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–15h",l:"Jeanne Deroin",k:"Conférence",th:"Économie",ti:"L'État du néolibéralisme",p:"Benjamin Lemoine · Stefano Palombarini · Marlène Rosano-Grange · Claire Lejeune"},
+{d:"ven",s:"13h30 – 15h",t:"13h30–14h15",l:"Village du livre",k:"Dédicace",th:"Élu·es",ti:"Gabriel Amard — Manifeste pour des communes insoumises",p:"Gabriel Amard"},
+{d:"ven",s:"13h30 – 15h",t:"14h30–15h15",l:"Village du livre",k:"Dédicace",th:"Idées",ti:"Pierre Crétois — La République des biens communs",p:"Pierre Crétois"},
+{d:"ven",s:"15h – 15h30",t:"15h–15h30",l:"Petite scène",k:"Présentation",th:"Élu·es",ti:"Un trimestre de communalisme insoumis",p:"Maxime Da Silva · Marie Quinton"},
+{d:"ven",s:"15h – 15h30",t:"15h–17h",l:"Autres lieux",k:"Présentation",th:"Militer",ti:"Point accueil des nouveaux et nouvelles militant·es — Point info / Village",p:"Équipe d'accueil"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Amphithéâtre Louise Michel",k:"Grand entretien",th:"Idées",ti:"Grand entretien avec Frédéric Lordon",p:"Frédéric Lordon · Aurélie Trouvé"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Louise-Félicité de Kéralio",k:"Temps fort",th:"Campagne",ti:"La France insoumise peut gagner",p:"Manuel Cervera-Marzal · Safia Dahani · Manuel Bompard"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Gracchus Babeuf",k:"Conférence",th:"Justice",ti:"Police judiciaire : la crise de l'investigation",p:"Arthur A. · Albert Lévy · Élisa Martin"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"John Oswald",k:"Conférence",th:"Enfance",ti:"Violences sexuelles faites aux enfants : judiciaire et santé à l'épreuve de la réparation",p:"Alice Gayraud · Fanny Prigent · Lucia Argibay · Gabrielle Cathala"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Antiracisme",ti:"Luttes mémorielles, luttes politiques",p:"Karfa Diallo · Léa (Collectif Romani ZOR) · Jean-Claude Gourdin · Imane El Hamzaoui · Ersilia Soudais"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Jean-Baptiste Belley",k:"Conférence",th:"International",ti:"Mort ou renaissance du droit international ?",p:"Rafaëlle Maison · Jérôme Heurtaux · Sabrina Sebaihi · Arnaud Le Gall"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Économie",ti:"Entreprises publiques, biens collectifs",p:"Mireille Bruyère · Anne Debregeas · Gregory Lepoutre · Bérenger Cernon · Francis Parny"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Santé",ti:"L'épidémie est devant nous : les reflux dans la lutte contre le VIH/SIDA",p:"Strell Boyer · Emmanuel Bodoignet · Ségolène Amiot"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Flora Tristan",k:"Conférence",th:"Éducation",ti:"Lutter contre les inégalités à l'école en mettant fin à la marchandisation",p:"Anne-Claudine Oller · Cécile Gorré · Hugo Harari-Kermadec · Rodrigo Arenas · Béatrice Pinat"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Pauline Léon",k:"Conférence",th:"Culture",ti:"Pour un sport populaire",p:"Claire Palou · Mejdaline Mhiri · Carlos Martens Bilongo · Emma Fourreau"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–17h",l:"Jeanne Deroin",k:"Conférence",th:"Institutions",ti:"Élections sous influence : lutter contre les ingérences",p:"Xavier Monnier · Mélissa Coulibaly · François Piquemal"},
+{d:"ven",s:"15h30 – 17h",t:"15h30–16h15",l:"Village du livre",k:"Dédicace",th:"Culture",ti:"Adèle Yon — Mon vrai nom est Élisabeth",p:"Adèle Yon"},
+{d:"ven",s:"15h30 – 17h",t:"16h30–17h15",l:"Village du livre",k:"Dédicace",th:"Culture",ti:"Juliette Prados — Deux Collines",p:"Juliette Prados"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Amphithéâtre Louise Michel",k:"Temps fort",th:"Écologie",ti:"Les grandes bifurcations écologiques : planifier la rupture",p:"Cyrielle Chatelain · Mathilde Panot"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Louise-Félicité de Kéralio",k:"Conférence",th:"Institutions",ti:"Alerte sur la démocratie : de Weimar à la Ve République",p:"Ludivine Bantigny · Lauréline Fontaine · Olivier Besancenot · Pierre-Yves Cadalen"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Flora Tristan",k:"Conférence",th:"LGBTI",ti:"Démanteler l'argumentaire transphobe de l'internationale réactionnaire",p:"Alice Vaude · Niléane Dorffer · Andy Kerbrat · Constant Jeanson"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Économie",ti:"Quelles politiques commerciales et énergétiques pour reconstruire notre indépendance industrielle ?",p:"Gaëtan Lecocq · Laurent Lavallée · Marina Mesure"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Jean-Baptiste Belley",k:"Conférence",th:"Idées",ti:"Leçons des gouvernements de rupture",p:"Franck Gaudichaud · Stathis Kouvélakis · Franck Poupeau · Gabrielle Cathala"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"John Oswald",k:"Conférence",th:"Économie",ti:"De l'héritage à la dette : la mécanique de la reproduction des inégalités",p:"Benjamin Lemoine · Layla Abdelké Yakoub · Mathilde Feld"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Féminisme",ti:"Les femmes dans la Révolution française",p:"Anne Verjus · Jean-Marc Schiappa · Zahia Hamdane"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Gracchus Babeuf",k:"Conférence",th:"Justice",ti:"Quand l'insécurité vient des uniformes : refonder la police républicaine",p:"Fatiha Khettab · Issam El Khalfaoui · Imane El Hamzaoui · Antoine Léaument"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Culture",ti:"Pour une politique émancipatrice de la fête",p:"Perrine Bourel · Tekno Antirep · Louis Boyard"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Pauline Léon",k:"Conférence",th:"Travail",ti:"Stages obligatoires à l'école : mourir en entreprise à 15 ans ?",p:"Arnaud Darthenay · Véronique Millot · Paul Vannier"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–19h",l:"Jeanne Deroin",k:"Conférence",th:"Santé",ti:"La lutte contre le cancer : une priorité de la Nouvelle France",p:"Marc Billaud · Julie Pannequin · Damien Carême"},
+{d:"ven",s:"17h30 – 19h",t:"17h30–18h15",l:"Village du livre",k:"Dédicace",th:"Culture",ti:"Tienstiens — Koko n'aime pas le capitalisme / Cahier de congés payés",p:"Tienstiens"},
+{d:"ven",s:"Soirée",t:"19h15–20h",l:"Petite scène",k:"Concert",th:"Culture",ti:"Sorbet Citron (DJ set house / tech house)",p:"Sorbet Citron"},
+{d:"ven",s:"Soirée",t:"20h15–21h15",l:"Grande scène",k:"Concert",th:"Culture",ti:"Dinaa",p:"Dinaa"},
+{d:"ven",s:"Soirée",t:"20h30–22h",l:"Amphithéâtre Louise Michel",k:"Cinéma",th:"International",ti:"La Kanaky-Nouvelle-Calédonie sera indépendante + discussion",p:"Bastien Lachaud · Mathilde Panot"},
+{d:"ven",s:"Soirée",t:"21h30–23h",l:"Grande scène",k:"Concert",th:"Culture",ti:"Flavien Berger",p:"Flavien Berger"},
+{d:"ven",s:"Soirée",t:"23h–23h20",l:"Autres lieux",k:"Fête",th:"Culture",ti:"Spectacle sur le lac — Esplanade",p:"Spectacle artistique"},
+
+/* ============ SAMEDI 22 ============ */
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Amphithéâtre Louise Michel",k:"Temps fort",th:"International",ti:"Criminalisation et répression du mouvement de solidarité avec la Palestine",p:"Lucy (Legal Team Antiraciste) · Salah Hamouri · Rima Hassan"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Louise-Félicité de Kéralio",k:"Grand entretien",th:"Culture",ti:"Grand entretien avec Anna Mouglalis",p:"Anna Mouglalis · Sarah Legrain"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Jeanne Deroin",k:"Conférence",th:"Antifascisme",ti:"Qui sont les irresponsables aujourd'hui ?",p:"Théo Bourgeron · Stéfanie Prezioso · Thomas Portes"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Logement",ti:"L'habitat pour faire Nouvelle France et bien vieillir",p:"Éléonore Schmitt · Diangou Traoré · Alexia Laforge · François Piquemal"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Gracchus Babeuf",k:"Conférence",th:"Idées",ti:"Les 90 ans du Front populaire",p:"Ludivine Bantigny · Léo Rosell · Andrée Taurinya"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Pauline Léon",k:"Conférence",th:"LGBTI",ti:"Histoire et actualité des luttes LGBTI",p:"Arya Meroni · Estelle Fisson · Alma Dufour"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"John Oswald",k:"Conférence",th:"International",ti:"Les nouvelles guerres : bouleversement écologique, fin du libéralisme armé ?",p:"Amélie Férey · Christophe Wasinski · Murielle Lepvraud · Bastien Lachaud"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Écologie",ti:"Vers un service public du réemploi",p:"Martin Bobel · Florence François · Emmanuel Fernandes"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Jean-Baptiste Belley",k:"Conférence",th:"Écologie",ti:"Lutter pour le vivant face à l'autoritarisme et à la destruction du droit commun",p:"Julien Le Guet · Marie Chureau · Anne Stambach-Terrenoir"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Flora Tristan",k:"Conférence",th:"Institutions",ti:"Quelles institutions pour le collectivisme ?",p:"Cédric Durand · Fanny Gallot · Bally Bagayoko · Marianne Maximi"},
+{d:"sam",s:"10h – 11h30",t:"10h–11h30",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Ruralité",ti:"Comment bien nourrir tout le monde ?",p:"Marie Cosquer · Thomas Gibert · Boris Tavernier · Manon Meunier"},
+{d:"sam",s:"11h30 – 13h15",t:"11h30–12h15",l:"Village du livre",k:"Dédicace",th:"Idées",ti:"Ludivine Bantigny — La Bourse ou la vie",p:"Ludivine Bantigny"},
+{d:"sam",s:"11h30 – 13h15",t:"11h45–13h15",l:"Louise-Félicité de Kéralio",k:"Émission",th:"Médias",ti:"En Campagne — Zapper Bolloré et son monde",p:"Mathilde Panot · Sarah Legrain · Hadrien Clouet · Issam El Khalfaoui · Noémie Fachan · Julien Delmaire · Néhémy Pierre-Dahomey"},
+{d:"sam",s:"11h30 – 13h15",t:"12h30–13h15",l:"Village du livre",k:"Dédicace",th:"Antifascisme",ti:"Raphaël Arnault — Antifasciste",p:"Raphaël Arnault"},
+{d:"sam",s:"11h30 – 13h15",t:"13h30–14h15",l:"Village du livre",k:"Dédicace",th:"Institutions",ti:"François Piquemal — Élection sous influence",p:"François Piquemal"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Amphithéâtre Louise Michel",k:"Grand entretien",th:"Médias",ti:"Grand entretien avec Matthieu Pigasse",p:"Matthieu Pigasse · Manuel Bompard"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Louise-Félicité de Kéralio",k:"Grand entretien",th:"Culture",ti:"Grand entretien avec Pierre Lemaitre",p:"Pierre Lemaitre · Sarah Legrain"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Gracchus Babeuf",k:"Conférence",th:"Élu·es",ti:"Bilan des municipales 2026 : la percée des quartiers populaires",p:"Lahouaria Addouche · Alexis Chaussalet · Manon Monmirel · Tristan Haute · Éric Coquerel"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Idées",ti:"Le libéralisme est-il compatible avec la démocratie ?",p:"Benoît Schneckenburger · Barbara Stiegler · Jean-Christophe Sellin"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Féminisme",ti:"Cultiver l'égalité : les femmes face au patriarcat agricole",p:"Céline Berthier · Virginie Roussel · Mathilde Hignet"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Flora Tristan",k:"Conférence",th:"LGBTI",ti:"Étendre le domaine des libertés : la conquête de nouveaux droits",p:"Emily Tante · Habibitch · Ségolène Amiot"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Pauline Léon",k:"Conférence",th:"Travail",ti:"Cadres : les nouvelles formes de mal-être au travail",p:"Marion Flécher · Agathe Le Berder · Marion Beauvalet · Anthony Smith"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"John Oswald",k:"Conférence",th:"Écologie",ti:"Écologies, le temps de la clarification",p:"Mathieu Saujot · Clément Sénéchal · Margot Medkour · Julia Mignacca"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Écologie",ti:"Canicules et incendies à répétition : qui paie le prix fort ?",p:"Yamina Saheb · Sébastien Delavoux · Sabrina Ali Benali · Florian Chauche"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Jean-Baptiste Belley",k:"Conférence",th:"Féminisme",ti:"Lutter contre les VSS et les discours masculinistes à l'ère du numérique",p:"Lucie Daniel · Laure Salmona · Marie Mesmeur"},
+{d:"sam",s:"13h30 – 15h",t:"13h30–15h",l:"Jeanne Deroin",k:"Conférence",th:"Écologie",ti:"La bifurcation énergétique contre la vie chère",p:"Barbara Nicoloso · Bastien Cuq · Waleed Mouhali · Alma Dufour"},
+{d:"sam",s:"13h30 – 15h",t:"14h30–15h15",l:"Village du livre",k:"Dédicace",th:"Antifascisme",ti:"Thomas Portes — Abécédaire de l'extrême droite",p:"Thomas Portes"},
+{d:"sam",s:"15h – 15h30",t:"15h–15h30",l:"Petite scène",k:"Présentation",th:"Élu·es",ti:"Un trimestre de communalisme insoumis",p:"Maxime Da Silva · Marie Quinton"},
+{d:"sam",s:"15h – 15h30",t:"15h–17h",l:"Autres lieux",k:"Présentation",th:"Militer",ti:"Point accueil des nouveaux et nouvelles militant·es — Point info / Village",p:"Équipe d'accueil"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Amphithéâtre Louise Michel",k:"Temps fort",th:"Idées",ti:"L'État et la révolution citoyenne : le nouveau livre de l'Institut La Boétie",p:"Ludivine Bantigny · Stathis Kouvélakis · Hadrien Clouet · Clémence Guetté"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Louise-Félicité de Kéralio",k:"Grand entretien",th:"International",ti:"Grand entretien avec Zarah Sultana",p:"Zarah Sultana (Your Party, UK) · Sophia Chikirou"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Gracchus Babeuf",k:"Conférence",th:"Numérique",ti:"Management algorithmique : la lutte des classes à l'heure du numérique",p:"Clément Pouré · Odile Chagny · Juan Sebastian Carbonell · Leïla Chaibi"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Jeanne Deroin",k:"Conférence",th:"Économie",ti:"Les banques nous volent-elles ? Pour un pôle public bancaire",p:"Cédric Durand · Lucie Pinson · Aurélien Le Coq"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Flora Tristan",k:"Conférence",th:"Féminisme",ti:"Contre le « réarmement démographique » : repenser la baisse de la natalité",p:"Fanny Gallot · Sarah Durocher · Manon Aubry"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"Antiracisme",ti:"Le parcours du combattant préfectoral : comment l'État fabrique ses sans-papiers ?",p:"Émeline Zougbédé · Pierre Saint-Amans · Benjamin Lucas-Lundy · Danièle Obono"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"John Oswald",k:"Conférence",th:"Écologie",ti:"Quelles priorités pour les éco-régions ?",p:"Marine Calmet · Manon Gallego · Gilles Clément · Écoloclaste · Gabriel Amard"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Culture",ti:"Pour un Centre national du Jeu Vidéo",p:"Florent Maurin · Morgane (STJV) · Christine Kev · Ugo Bernalicis"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Pauline Léon",k:"Conférence",th:"Jeunesse",ti:"Construire l'autonomie des jeunes : quelles politiques de rupture ?",p:"Ryad Rani · Sabrine Kharbach · Louis Boyard"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Culture",ti:"Démocratisons et décolonisons la langue française !",p:"Romain Monté (Linguisticae) · Cécile Canut · Aurélien Taché"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–17h",l:"Jean-Baptiste Belley",k:"Conférence",th:"Médias",ti:"Sondages et médias : comment manipuler l'opinion ?",p:"Elia Stebach · Hugo Touzet · Antoine Léaument"},
+{d:"sam",s:"15h30 – 17h",t:"15h30–16h15",l:"Village du livre",k:"Dédicace",th:"Culture",ti:"Pierre Lemaitre — Les Belles promesses",p:"Pierre Lemaitre"},
+{d:"sam",s:"15h30 – 17h",t:"16h30–17h15",l:"Village du livre",k:"Dédicace",th:"Idées",ti:"Benoît Schneckenburger — La haine du peuple / Jean-Marc Schiappa — Les femmes dans la Révolution française",p:"Benoît Schneckenburger · Jean-Marc Schiappa"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Amphithéâtre Louise Michel",k:"Temps fort",th:"Économie",ti:"Comment appliquer un programme économique de rupture ?",p:"Anne-Laure Delatte · Clément Carbonnier · Éric Coquerel"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Louise-Félicité de Kéralio",k:"Grand entretien",th:"Culture",ti:"Grand entretien avec Éric Vuillard",p:"Éric Vuillard · Paul Vannier"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Pauline Léon",k:"Grand entretien",th:"Culture",ti:"Grand entretien avec Mami Watta",p:"Mami Watta · Danièle Obono"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Jean-Baptiste Belley",k:"Conférence",th:"Ruralité",ti:"Ruralité : de quoi la fermeture des lieux de vie est-elle le nom ?",p:"Clara Deville · Sylvie Heyart · Christophe Bex"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Jeanne et Paulette Nardal",k:"Conférence",th:"Antiracisme",ti:"Contre l'extrême droite, la Nouvelle France contre toutes les formes de racisme",p:"Houda Asal · Seydi Ba · Ilies Djaouti · Imane El Hamzaoui"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Flora Tristan",k:"Conférence",th:"Santé",ti:"L'ère des maladies politiques",p:"Annie Thébaud-Mony · Charlotte Brives · Benoît Biteau · Younous Omarjee"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Anne-Josèphe Théroigne",k:"Conférence",th:"International",ti:"Soudan : comment défendre le droit international face aux ingérences",p:"Marie Bassi · Hamad Gamal · Nadège Abomangoli"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Jeanne Deroin",k:"Conférence",th:"Travail",ti:"Septembre : coup d'envoi d'une année de lutte ?",p:"Agathe Le Berder (CGT) · Caroline Chevé (FSU) · Murielle Guilbert (Solidaires) · Aurélien Le Coq"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Jean-Baptiste Drouet",k:"Conférence",th:"Santé",ti:"Comment combattre le validisme ?",p:"Salim Benhaddi · Talia Merad · Anaïs Belouassa Cherifi"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"John Oswald",k:"Conférence",th:"Numérique",ti:"Mettre l'intelligence artificielle au service de l'intérêt général",p:"Anne Alombert · Hubert Guillaud · Leïla Chaibi · René Pilato"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–19h",l:"Gracchus Babeuf",k:"Conférence",th:"Écologie",ti:"La cause animale au cœur de nos luttes",p:"Virginia Markus · Pia Shazar · Emma Fourreau · Ghalia Mercier"},
+{d:"sam",s:"17h30 – 19h",t:"17h30–18h15",l:"Village du livre",k:"Dédicace",th:"Idées",ti:"Hadrien Clouet & Stathis Kouvélakis — L'État et la révolution citoyenne",p:"Hadrien Clouet · Stathis Kouvélakis"},
+{d:"sam",s:"Soirée",t:"19h–19h45",l:"Village du livre",k:"Dédicace",th:"Culture",ti:"Éric Vuillard — Les orphelins. Une histoire de Billy the Kid",p:"Éric Vuillard"},
+{d:"sam",s:"Soirée",t:"19h15–19h45",l:"Petite scène",k:"Parole aux luttes",th:"International",ti:"Solidarité avec le Liban",p:"Hussein Mourtada (Urgence Liban) · délégation parlementaire insoumise"},
+{d:"sam",s:"Soirée",t:"20h15–21h15",l:"Petite scène",k:"Concert",th:"Culture",ti:"Mauvaise Bouche",p:"Mauvaise Bouche"},
+{d:"sam",s:"Soirée",t:"20h30–23h",l:"Amphithéâtre Louise Michel",k:"Cinéma",th:"Culture",ti:"Mauvaise étoile — avant-première + débat avec les réalisateur·rices",p:"Lola Cambourieu · Yann Berlier"},
+{d:"sam",s:"Soirée",t:"21h30–22h",l:"Grande scène",k:"Concert",th:"Culture",ti:"Jungeli",p:"Jungeli"},
+{d:"sam",s:"Soirée",t:"22h–23h30",l:"Grande scène",k:"Concert",th:"Culture",ti:"Habibitch X Mami Watta",p:"Habibitch · Mami Watta"},
+
+/* ============ DIMANCHE 23 ============ */
+{d:"dim",s:"Matinée",t:"9h",l:"Autres lieux",k:"Présentation",th:"Campagne",ti:"Ouverture du site (entrée libre, sans inscription)",p:"Espace Ô Lac, Châteauneuf-sur-Isère"},
+{d:"dim",s:"Matinée",t:"9h30–13h15",l:"Autres lieux",k:"Enfants",th:"Enfance",ti:"Espace enfants « Les Insouminots »",p:"Équipe Nos Mômes en Fête"},
+{d:"dim",s:"Matinée",t:"10h",l:"Grande scène",k:"Meeting",th:"Campagne",ti:"MEETING DE JEAN-LUC MÉLENCHON — clôture des AMFIS",p:"Jean-Luc Mélenchon · Espace Ô Lac"},
+{d:"dim",s:"Matinée",t:"jusqu'à 14h",l:"Autres lieux",k:"Présentation",th:"Militer",ti:"Village associatif, village du livre et expositions (fermeture du site à 14h)",p:"70+ exposant·es"}
+];
+
+const CONTINU = {
+ jeu:["<b>Formation des élu·es</b> (Salle Sanité Belair) — 10h-13h : logements dignes ; 14h-17h : implication citoyenne ; 17h-20h : accueil des stagiaires","<b>Expo 435-1 m'a tué·e</b> — 14h visite guidée · 16h atelier fanzine enfants · 18h fabrique de la mobilisation","<b>Insouminots</b> — 15h : introduction au féminisme · 17h : dessine ton Avenir en commun","<b>Village associatif</b> (70+ stands) et <b>village du livre</b> ouverts toute la journée"],
+ ven:["<b>Formation des élu·es</b> (Salle Sanité Belair) — 10h-13h : planification écologique locale ; 14h30-17h30 : directive eau potable (Gabriel Amard)","<b>Expo 435-1 m'a tué·e</b> — 14h visite guidée · 16h fabrique de la mobilisation (pas d'atelier fanzine le vendredi)","<b>Expo Politique de l'image</b> — affiches de Dugudus","<b>Insouminots</b> — 10h30 atelier boxe · 15h30 planification écologique expliquée aux enfants · 17h30 visite de l'expo 435-1 + fanzine","<b>Village associatif</b> et <b>village du livre</b> ouverts 9h → 0h15"],
+ sam:["<b>Formation des élu·es</b> (Salle Sanité Belair) — 10h-13h : lire le budget d'une collectivité ; 14h-17h : droits et devoirs des élus ; 17h15-20h15 : PLUi, SCOT, ZAN","<b>Expo 435-1 m'a tué·e</b> — 14h visite guidée · 16h atelier fanzine enfants · 18h fabrique de la mobilisation","<b>Insouminots</b> — 10h30 la Révolution française expliquée aux enfants (Antoine Léaument) · 15h30 Parlement des enfants (Marianne Maximi)","<b>Village associatif</b> et <b>village du livre</b> ouverts 9h → 0h15"],
+ dim:["Site ouvert <b>9h → 14h</b>, entrée libre sans inscription — dernier jour, pensez à la bagagerie (parking 1)","Navettes retour Ô Lac ↔ Valence ville et Valence TGV : 13h → 15h (toutes les 20 à 30 min)"]
+};
+
+// clés des événements pré-sélectionnés (surlignés en or dans les grilles)
+const SEL = [
+"ven|11h30–12h15|Clémence Guetté — Pour une politique de l'amitié",
+"ven|15h30–17h|La France insoumise peut gagner",
+"ven|17h30–19h|Les grandes bifurcations écologiques : planifier la rupture",
+"ven|17h30–19h|Pour une politique émancipatrice de la fête",
+"sam|10h–11h30|Criminalisation et répression du mouvement de solidarité avec la Palestine",
+"sam|10h–11h30|Grand entretien avec Anna Mouglalis",
+"sam|11h45–13h15|En Campagne — Zapper Bolloré et son monde",
+"sam|12h30–13h15|Raphaël Arnault — Antifasciste",
+"sam|13h30–14h15|François Piquemal — Élection sous influence",
+"sam|13h30–15h|Grand entretien avec Matthieu Pigasse",
+"sam|13h30–15h|Grand entretien avec Pierre Lemaitre",
+"sam|13h30–15h|Cultiver l'égalité : les femmes face au patriarcat agricole",
+"sam|13h30–15h|Lutter contre les VSS et les discours masculinistes à l'ère du numérique",
+"sam|15h30–17h|Management algorithmique : la lutte des classes à l'heure du numérique",
+"sam|15h30–17h|Contre le « réarmement démographique » : repenser la baisse de la natalité",
+"sam|15h30–17h|Sondages et médias : comment manipuler l'opinion ?",
+"sam|17h30–19h|Comment appliquer un programme économique de rupture ?",
+"sam|17h30–19h|Grand entretien avec Éric Vuillard",
+"sam|17h30–19h|Grand entretien avec Mami Watta",
+"sam|17h30–19h|Mettre l'intelligence artificielle au service de l'intérêt général",
+"ven|20h15–21h15|Dinaa",
+"ven|20h30–22h|La Kanaky-Nouvelle-Calédonie sera indépendante + discussion",
+"sam|20h30–23h|Mauvaise étoile — avant-première + débat avec les réalisateur·rices",
+"sam|22h–23h30|Habibitch X Mami Watta"
+];
+
+const FICHES = [
+{j:"Vendredi 21 août",t:"11h30 – 12h15",l:"Village du livre",k:"Dédicace",
+ ti:"Clémence Guetté — <i>Pour une politique de l'amitié</i>",
+ conflit:"HORS D'ATTEINTE avec ton train. Tu seras encore dans la navette. Deux replis : le stand de vente du Village du livre reste ouvert toute la journée, et Clémence Guetté est sur scène samedi 15h30 à l'Amphithéâtre pour le temps fort « L'État et la révolution citoyenne » — c'est là qu'il faudra l'attraper.",
+ html:`
+<h4>Le livre</h4>
+<p><b>Pour une politique de l'amitié</b>, La Découverte, collection « Charges », 160 p., 14 €. C'est le <b>premier essai</b> de Clémence Guetté — et la sortie nationale est annoncée pour le <b>27 août 2026</b>. La dédicace des AMFIS est donc une avant-première : tu peux repartir avec un exemplaire avant tout le monde.</p>
+<p><b>La thèse.</b> Avec nos ami·es, on s'entraide, on prend soin les uns des autres, on chemine côte à côte pendant des décennies — mais l'amitié n'ouvre aucun droit. Ni succession, ni fiscalité, ni congés, ni hébergement, ni décision médicale. Guetté propose d'en faire une catégorie politique et juridique à part entière, et un levier d'unité populaire « pour l'emporter contre le capitalisme et l'extrême droite ». L'ouvrage prolonge un colloque de l'Institut La Boétie où elle interrogeait la place de l'amitié dans la lutte contre le patriarcat et l'amitié comme acte de résistance aux normes dominantes.</p>
+<p><b>Réception.</b> Le livre n'étant pas encore sorti, il n'existe aucune critique littéraire établie. En revanche la droite s'en est déjà emparée : <i>Boulevard Voltaire</i> ironise sur une « famille grand-remplacée » et sur d'éventuels arrangements fiscaux et successoraux entre amis. Attends-toi à ce que la question « concrètement, quel véhicule juridique ? » soit centrale.</p>
+<h4>L'autrice</h4>
+<p><b>Clémence Guetté</b>, députée LFI du Val-de-Marne (élue en 2022), <b>vice-présidente de l'Assemblée nationale</b>, et <b>coprésidente de l'Institut La Boétie</b> avec Jean-Luc Mélenchon depuis février 2023. Profil de cadre programmatique plus que de tribune : c'est elle qui pilote l'appareil intellectuel du mouvement et la réactualisation de <i>L'Avenir en commun</i>. Registre posé, théorique, plutôt didactique.</p>
+<h4>À creuser en discutant</h4>
+<ul><li>Quel véhicule législatif exactement — un « PACS amical » ? un statut de « proche » opposable ?</li>
+<li>Comment ça s'articule avec la critique féministe de la famille conjugale, plutôt que de la dupliquer ?</li>
+<li>L'amitié comme réponse à l'atomisation sociale, ou comme déplacement dépolitisant du conflit de classe ?</li></ul>`},
+
+{j:"Vendredi 21 août",t:"15h30 – 17h",l:"Louise-Félicité de Kéralio",k:"Temps fort",
+ ti:"La France insoumise peut gagner",
+ html:`
+<h4>Le sujet</h4>
+<p>Titre performatif : c'est le moment où LFI met en scène la <b>crédibilité de sa victoire en 2027</b>, en s'adossant à deux chercheur·ses extérieur·es plutôt qu'à ses seuls cadres. Le contexte : Mélenchon candidat, campagne lancée depuis le meeting de Saint-Denis, ~350 000 personnes engagées revendiquées — et un <b>refus assumé de la primaire de la gauche unie</b> prévue le 11 octobre 2026 (initiée par Tondelier, Faure, Castets, Ruffin et Autain, sans LFI ni Place publique). Le pari sous-jacent : gagner par la polarisation, pas par l'agrégation.</p>
+<h4>Les intervenant·es</h4>
+<p><b>Manuel Cervera-Marzal</b> — sociologue et philosophe, chargé de recherches FNRS à l'université de Liège, passé par Sciences Po et l'EHESS. Auteur du <i>Populisme de gauche. Sociologie de la France insoumise</i> (La Découverte, 2021), issu de son HDR et de <b>trois ans d'immersion ethnographique</b> dans le mouvement. Sa grille : LFI comme « parti-mouvement », inscrit dans une vague internationale post-2008 (Podemos, Sanders, Corbyn, Tsipras) ; concepts à retenir de son travail — « mouvementisme par le haut / par le bas », « tripolarisation » de la vie politique. Il revendique de ne pas neutraliser son propre positionnement (référence à l'engagement/distanciation de Norbert Elias). Aussi auteur de <i>Pour un suicide des intellectuels</i> (2016) et <i>Post-vérité. Pourquoi il faut s'en réjouir</i> (2019). <b>C'est lui qui est le plus susceptible d'introduire de la critique interne</b> — c'est là qu'il faut tendre l'oreille.</p>
+<p><b>Safia Dahani</b> — docteure en science politique (Toulouse 1 Capitole / LaSSP), post-doctorante à l'EHESS, membre du CESSP. Thèse : <i>Une institutionnalisation dans la tradition. Sociologie d'un parti patrimonial, le Front national</i>. Codirige <i>Sociologie politique du Rassemblement national. Enquêtes de terrain</i> (Septentrion, 2023). Sa grille : contre l'analyse du RN par sondages et déclarations de porte-parole, elle défend l'<b>enquête de terrain longue</b> et rend au RN « son épaisseur sociale » — militants de base, cadres, ancrages hors métropoles, reconversions partisanes d'un parti à l'autre, professionnalisation de la communication numérique. Elle travaille aussi sur la médiatisation des dirigeants RN. Son apport ici : si l'adversaire de 2027 est le RN, par quels mécanismes se légitime-t-il — et qu'est-ce qui le fait effectivement reculer ?</p>
+<p><b>Manuel Bompard</b> — coordinateur national de LFI, député des Bouches-du-Rhône, ancien directeur de campagne de Mélenchon en 2017 et 2022. L'architecte électoral du mouvement, et l'auteur de l'édito du programme que tu as en main. Ligne : mobilisation populaire de masse, abstention des quartiers populaires comme gisement.</p>
+<h4>Points de vigilance</h4>
+<p>Format à risque d'auto-persuasion. Le grain à moudre sera dans les <b>écarts</b> entre la sociologie électorale des deux chercheur·ses (reports de voix, second tour, plafond de verre) et le récit militant de Bompard.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Quel scénario de second tour, chiffré ? Contre qui, avec quels reports ?</li>
+<li>Le refus de la primaire est-il un pari stratégique ou un verrou ?</li>
+<li>Que dit la recherche sur ce qui fait reculer le RN sur ses terres — et LFI le fait-elle ?</li></ul>`},
+
+{j:"Vendredi 21 août",t:"17h30 – 19h",l:"Amphithéâtre Louise Michel",k:"Temps fort",
+ ti:"Les grandes bifurcations écologiques : planifier la rupture",
+ conflit:"Même créneau que « Pour une politique émancipatrice de la fête » (salle Nardal).",
+ html:`
+<h4>Le sujet — et son sous-texte</h4>
+<p>Face-à-face entre les <b>deux présidentes de groupe de gauche</b> à l'Assemblée sur la planification écologique. Sur le fond, LFI et les Écologistes sont proches : planification, sortie des fossiles, critique du productivisme. Les divergences historiques portent sur le nucléaire, le rapport aux traités européens, le degré de rupture institutionnelle et le rapport aux mobilisations de terrain (méga-bassines, A69).</p>
+<p><b>Mais le vrai enjeu est ailleurs, et il est très frais.</b> Quelques jours avant les AMFIS, <b>treize parlementaires écologistes menés par Cyrielle Chatelain ont demandé l'ouverture de discussions avec LFI et le PCF en vue de 2027</b> — fragilisant la stratégie de candidature autonome de Marine Tondelier, qui avait consulté ses militants début juillet. Manuel Bompard a salué l'initiative, et LFI a soutenu la motion de censure déposée par les écologistes. Chatelain vient donc ici <b>en position de pont, à rebours de sa propre direction</b>. Sa présence à deux tables rondes des AMFIS (celle-ci et « Faut-il interdire les milliardaires ? » avec Manon Aubry) est un signal politique en soi.</p>
+<h4>Les intervenantes</h4>
+<p><b>Cyrielle Chatelain</b> — née en 1987 à Montbéliard, fille d'éducateurs spécialisés militants, ancienne collaboratrice de cabinet. Députée de la 2ᵉ circonscription de l'Isère depuis 2022 (Nupes puis NFP, réélue en 2024 avec 62 % face au RN). Préside le <b>groupe Écologiste et Social</b> (38 députés) depuis juin 2022 — d'abord avec Julien Bayou, seule depuis septembre 2022. Membre de la commission de la Défense. Ligne : unitaire entre les quatre groupes issus du NFP ; c'est elle qui a accueilli dans son groupe les député·es partis de LFI (Autain, Corbière, Simonnet, Ruffin) tout en tenant l'équilibre des expressions. Sur le budget 2026, elle plaidait pour « une motion de censure unitaire de toute la gauche ». Repères de vote : elle a voté contre la proposition RN de dénoncer les accords franco-algériens de 1968 ; son groupe a déposé un amendement proposant de retitrer la loi sur la présomption de légitime défense « visant à favoriser une augmentation des atteintes mortelles liées à l'usage des armes ». Participation aux scrutins solennels : ~88 %.</p>
+<p><b>Mathilde Panot</b> — présidente du groupe LFI (71 députés) depuis 2021, députée du Val-de-Marne. Ligne : la planification écologique comme rupture avec le marché, pas comme régulation. Registre de confrontation.</p>
+<h4>Où vérifier les votes</h4>
+<p><b>datan.fr</b> et <b>nosdeputes.fr</b> donnent le détail scrutin par scrutin pour les deux — utile si tu veux préparer une question précise.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>« Planifier » : loi de programmation ? planification impérative ? quelle contrainte sur les acteurs privés ?</li>
+<li>Qui paie, et selon quelle progressivité fiscale ?</li>
+<li>Et l'éléphant dans la salle : que se passe-t-il concrètement après le 11 octobre ?</li></ul>`},
+
+{j:"Vendredi 21 août",t:"17h30 – 19h",l:"Jeanne et Paulette Nardal",k:"Conférence",
+ ti:"Pour une politique émancipatrice de la fête",
+ conflit:"Même créneau que le temps fort écologie (Amphithéâtre Louise Michel).",
+ html:`
+<h4>Le sujet</h4>
+<p>Ce n'est pas une conférence culturelle décorative : c'est un <b>sujet d'actualité brûlante</b>, à un mois d'un durcissement législatif sans précédent contre les fêtes libres.</p>
+<h4>Le contexte, indispensable avant d'entrer</h4>
+<ul>
+<li><b>9-10 avril 2026</b> : l'Assemblée adopte par <b>78 voix contre 67</b> la proposition de loi n° 1133 de Laetitia Saint-Paul (Horizons) « renforçant la pénalisation de l'organisation de rave-parties ». Organiser sans déclaration devient un <b>délit</b> (6 mois de prison, 30 000 €) et, pour la première fois, les <b>participants</b> deviennent sanctionnables (1 500 €, doublés en récidive).</li>
+<li><b>26 mai 2026</b> : le Sénat adopte par 243 voix contre 33 le projet de loi <b>RIPOST</b> (« Réponses immédiates aux phénomènes troublant l'ordre public, la sécurité et la tranquillité »), porté par le ministre de l'Intérieur <b>Laurent Nuñez</b> — un texte fourre-tout visant aussi les rodéos urbains, le protoxyde d'azote, les squats et les ultras de stade.</li>
+<li><b>21 juillet 2026</b> : RIPOST est <b>définitivement adopté</b>, avec les voix du RN, de la droite et du bloc central. Jusqu'à <b>2 ans de prison</b> pour les organisateurs, <b>6 mois</b> pour les participants, et le seuil de déclaration en préfecture <b>abaissé de 500 à 250 personnes</b>.</li>
+</ul>
+<h4>Les intervenant·es</h4>
+<p><b>Perrine Bourel</b> — violoneuse, répertoire des musiques traditionnelles (Hautes-Alpes), membre de la <b>FAMDT</b> (Fédération des associations de musiques et danses traditionnelles). Elle porte l'autre versant du sujet : le bal, la danse trad, la fête populaire rurale comme pratique collective non marchande, transmission et commun. Angle rarement croisé avec celui des sound systems.</p>
+<p><b>Des membres de Tekno Antirep</b> — collectif né en <b>2022</b> en soutien au mouvement free party italien après le décret anti-rave de Meloni ; ~40 000 abonnés sur Instagram. Ils ont produit un contre-rapport sur RIPOST, une pétition contre la loi 1133, et coorganisé les <b>« Manifestives »</b> — manifestations festives dans jusqu'à 27-30 villes, revendiquant 66 000 participants. Ils interviennent souvent de façon anonyme. Leur grille : la répression ne vise pas les risques sanitaires (sinon on financerait la réduction des risques, cf. Techno+) mais une contre-culture et une jeunesse.</p>
+<p><b>Louis Boyard</b> — député LFI du Val-de-Marne, élu à 22 ans en 2022, ancien président de l'UNL. Le député « jeunesse » du groupe, très exposé médiatiquement. Il porte aussi le samedi la conférence « Construire l'autonomie des jeunes ».</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Que propose LFI concrètement — abrogation de RIPOST ? cadre de déclaration + financement de la réduction des risques ?</li>
+<li>Comment tenir les libertés festives <i>et</i> les enjeux réels (VSS en milieu festif, environnement, addictions) sans céder au récit sécuritaire ?</li>
+<li>Musiques trad et free tekno : même combat, ou juxtaposition de deux mondes qui ne se parlent pas ?</li></ul>`},
+
+{j:"Vendredi 21 août",t:"20h15 – 21h15",l:"Grande scène",k:"Concert",
+ ti:"Dinaa",
+ conflit:"Chevauche le début de la projection Kanaky (20h30, Amphithéâtre).",
+ html:`
+<h4>L'artiste</h4>
+<p>Autrice, compositrice et interprète. Pendant deux ans elle a parcouru la France <b>seule avec sa guitare</b>, totalisant plus de <b>100 concerts</b> : premières parties d'Angus &amp; Julia Stone, Sofiane Pamart, Texas, Bigflo &amp; Oli, Yamê, et passages par Solidays, les Francofolies, le Printemps de Bourges et le MaMA. Registre : chanson française narrative, mélancolique mais solaire, portée par des centaines de milliers d'abonnés et des millions de streams.</p>
+<h4>L'arbitrage</h4>
+<p>Deux options. <b>Dinaa en entier</b> (20h15-21h15) puis tu rejoins la projection Kanaky en cours de route, vers 21h20, pour la discussion avec Lachaud et Panot. Ou <b>trente minutes de Dinaa</b> puis le documentaire depuis le début. Le film a un intérêt informatif que le concert n'a pas ; le concert a une qualité qu'aucun replay ne rattrape.</p>
+<h4>Après</h4>
+<p>La Grande scène enchaîne avec <b>Flavien Berger à 21h30</b> (synthés planants, chanson française croisée Kraftwerk), et surtout le <b>spectacle sur le lac à 23h sur l'Esplanade</b> — vingt minutes seulement, et c'est la seule création propre à l'événement. Ne le rate pas.</p>`},
+
+{j:"Vendredi 21 août",t:"20h30 – 22h",l:"Amphithéâtre Louise Michel",k:"Cinéma",
+ ti:"La Kanaky-Nouvelle-Calédonie sera indépendante",
+ conflit:"Chevauche le concert de Dinaa (20h15-21h15, Grande scène).",
+ html:`
+<h4>Le film</h4>
+<p>Documentaire sur le déplacement de parlementaires insoumis en Kanaky-Nouvelle-Calédonie, suivi d'une discussion avec <b>Bastien Lachaud</b> (député LFI de Seine-Saint-Denis, commission de la Défense, co-animateur de l'espace Vie du mouvement) et <b>Mathilde Panot</b>.<br>
+<b>À savoir :</b> le titre — « sera indépendante » — est une prise de position, pas un constat. C'est un film produit par le mouvement, à regarder comme tel.</p>
+<h4>Le contexte, indispensable — et il a beaucoup bougé depuis un an</h4>
+<ul>
+<li><b>Mai 2024</b> : insurrection après le projet de dégel du corps électoral. Treize morts.</li>
+<li><b>12 juillet 2025</b> : <b>accord de Bougival</b>, signé sans le FLNKS. Il prévoit un « État de la Nouvelle-Calédonie » doté d'une <b>nationalité calédonienne</b> — mais conditionnée à la conservation de la nationalité française — et entérine le <b>dégel du corps électoral</b> (environ 12 000 électeurs supplémentaires, plus les résidents de quinze ans) pour les provinciales.</li>
+<li><b>19 janvier 2026</b> : <b>accord Élysée-Oudinot</b>, négocié lui aussi sans les indépendantistes.</li>
+<li><b>Printemps 2026</b> : le projet de loi constitutionnelle, qui prévoyait un référendum local avant le 26 juillet 2026, est <b>rejeté à l'Assemblée</b>. Le député kanak <b>Emmanuel Tjibaou</b> a porté la motion de rejet, décrivant Bougival non comme le prolongement mais comme <b>« la rupture du processus de décolonisation »</b> et une simple autonomie interne verrouillée par des blocages sur les compétences régaliennes, le cadre électoral, la fiscalité et le nickel. Le référendum local est reporté, les provinciales repoussées — les sénateurs évoquaient au plus tard le 20 décembre 2026.</li>
+<li><b>Position de la gauche</b> : la Nouvelle-Calédonie figure sur la <b>liste ONU des territoires à décoloniser</b> ; sans consensus local, toute évolution institutionnelle est un passage en force. Les non-indépendantistes répondent que Bougival est le seul compromis ayant émergé après des années de discussions, et qu'il permet de sortir des référendums binaires.</li>
+</ul>
+<h4>Questions à garder en tête</h4>
+<ul><li>Que devient le corps électoral si les provinciales se tiennent sans réforme préalable ?</li>
+<li>Quel rôle concret pour l'ONU, au-delà de la mention symbolique de la liste ?</li>
+<li>Et le nickel — quasi absent des débats métropolitains alors qu'il est au cœur de l'économie et du blocage.</li></ul>`},
+
+{j:"Samedi 22 août",t:"10h – 11h30",l:"Amphithéâtre Louise Michel",k:"Temps fort",
+ ti:"Criminalisation et répression du mouvement de solidarité avec la Palestine",
+ conflit:"Même créneau que le grand entretien avec Anna Mouglalis (Kéralio).",
+ html:`
+<h4>Le sujet</h4>
+<p>Attention au cadrage : le sujet <b>n'est pas Gaza</b>, mais la <b>répression du mouvement de solidarité en France</b> — poursuites pour apologie du terrorisme, interdictions de manifestations, pressions sur les associations, plaintes ciblant des élu·es. Le nœud juridique et politique : où passe la frontière entre critique d'un État, soutien à un peuple, et apologie d'actes armés ? C'est là-dessus que tout se joue, et c'est tranché différemment selon les camps.</p>
+<h4>Les intervenant·es</h4>
+<p><b>Lucy</b> — membre de la <b>Legal Team Antiraciste</b>, structure d'appui juridique aux militant·es (permanences, suivi des gardes à vue, défense collective). Elle apportera la mécanique concrète : quelles qualifications pénales sont mobilisées — apologie du terrorisme (sortie en 2014 du régime protecteur de la loi de 1881 sur la presse pour entrer dans le code pénal), provocation à la haine, association de malfaiteurs — et quels effets de refroidissement sur la mobilisation.</p>
+<p><b>Salah Hamouri</b> — avocat franco-palestinien né à Jérusalem-Est. Détenu à plusieurs reprises par Israël (condamnation puis libération en 2011, détentions administratives en 2017-2018 et en 2022, sans charge ni procès). Amnesty a établi que son téléphone avait été infecté par le logiciel <b>Pegasus</b>. Le <b>18 décembre 2022</b>, il est expulsé de force vers la France après révocation de son permis de résidence pour « défaut d'allégeance » à l'État israélien — un procédé qualifié de <b>crime de guerre</b> par le Haut-Commissariat de l'ONU et de <b>déportation</b> par Amnesty. Il a porté plainte en France en mars 2024 pour torture et détention arbitraire (une information judiciaire a été ouverte), puis en novembre 2025 pour déportation, persécution et ségrégation.<br>
+<b>⚠️ À savoir avant d'entrer :</b> le <b>26 mai 2026</b>, le Shin Bet et la police israélienne ont annoncé avoir démantelé fin 2025 une « cellule » de cinq habitants de Jérusalem-Est qu'ils affirment avoir été recrutés par Hamouri depuis la France. Ce sont des <b>allégations d'autorités israéliennes, non jugées</b>, qu'il conteste — mais elles seront presque certainement évoquées à la tribune, et il vaut mieux savoir d'où elles viennent.</p>
+<p><b>Rima Hassan</b> — née en 1992 dans le camp de Neirab près d'Alep, <b>apatride jusqu'à sa naturalisation en 2010</b>, juriste, fondatrice de l'Observatoire des camps de réfugiés, députée européenne LFI depuis juillet 2024. Passagère de la flottille de la liberté interceptée par Israël en juin 2025, puis de la Global Sumud en octobre 2025 (aux côtés de Greta Thunberg). Sur le plan judiciaire : selon le parquet, <b>13 des 16 procédures</b> ouvertes contre elle en deux ans ont été <b>classées sans suite</b>, six restent en cours. Elle a été placée en <b>garde à vue le 3 avril 2026</b> et renvoyée devant le tribunal correctionnel pour apologie du terrorisme à propos d'un post du 26 mars 2026 évoquant Kozo Okamoto — seul survivant des auteurs de l'attaque de l'aéroport de Lod en 1972 (26 morts) —, post supprimé depuis. Plaignants : l'Organisation juive européenne, l'Organisation juive française, la Licra, le collectif Némésis, un député RN, et un signalement du ministre de l'Intérieur. LFI parle de « persécution judiciaire » et de « police politique ». Elle figure au 26ᵉ rang du classement Politico 2026 des personnalités les plus influentes d'Europe.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Quel bilan chiffré des poursuites <i>et de leurs issues</i> — combien de condamnations effectives ?</li>
+<li>Quelles garanties procédurales concrètes pour un militant convoqué ?</li>
+<li>Que répondent-ils à l'argument selon lequel certaines formulations franchissent une ligne pénale, indépendamment de la cause défendue ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"10h – 11h30",l:"Louise-Félicité de Kéralio",k:"Grand entretien",
+ ti:"Grand entretien avec Anna Mouglalis",
+ conflit:"Même créneau que le temps fort Palestine (Amphithéâtre).",
+ html:`
+<h4>Pourquoi une actrice ouvre les AMFIS</h4>
+<p>Parce qu'elle est l'un des visages de la séquence médiatique la plus marquante du printemps : la <b>fronde « Zapper Bolloré »</b>.</p>
+<p><b>11-12 mai 2026</b>, à l'ouverture du 79ᵉ Festival de Cannes : le collectif Zapper Bolloré publie dans <i>Libération</i> une tribune signée par près de <b>600 professionnels du cinéma</b> — Juliette Binoche, Adèle Haenel, Raymond Depardon, Swann Arlaud, Jean-Pascal Zadi, Blanche Gardin, puis Javier Bardem, Ken Loach et Mark Ruffalo. Elle dénonce « l'emprise grandissante de l'extrême droite » sur le cinéma via Vincent Bolloré, et vise en particulier la montée de <b>Canal+ au capital d'UGC</b> (34 %, avec objectif 100 % à l'horizon 2028) — soit la maîtrise de toute la chaîne, du financement à la salle. Le <b>17 mai</b>, le directeur général de Canal+ <b>Maxime Saada</b> annonce ne plus vouloir que le groupe travaille avec les signataires. Suivent une grève des applaudissements à Cannes et une bataille médiatique nourrie.</p>
+<h4>Les intervenantes</h4>
+<p><b>Anna Mouglalis</b> — née en 1978 à Fréjus (père médecin acupuncteur grec, mère kinésithérapeute bretonne), formée au Conservatoire, révélée par Chabrol dans <i>Merci pour le chocolat</i> (2000). Filmographie très large, de Chabrol à Bong Joon-ho, avec <i>Gainsbourg, vie héroïque</i>, la série <i>Baron noir</i>, <i>La Mer au loin</i> (2025) et <i>Dalloway</i> (2026). Ses engagements : rassemblement des médias contre l'extrême droite (juin 2024) ; prise de position contre les coupes budgétaires culturelles en Pays de la Loire (décembre 2024) ; tribune avec Virginie Despentes et Ian Brossat contre la présence d'un groupuscule d'extrême droite à la Foire du livre de Bruxelles (juin 2025) ; signataire de Zapper Bolloré (mai 2026). Elle a par ailleurs témoigné en février 2024, avec Judith Godrèche et Isild Le Besco, contre Jacques Doillon, et soutient publiquement la commission d'enquête sur les violences dans le cinéma et le spectacle vivant. Registre : parle sans précautions d'usage, articule systématiquement son propos à la politique, se dit allergique aux réseaux sociaux.</p>
+<p><b>Sarah Legrain</b> — députée LFI de Paris, agrégée de lettres, ancienne enseignante. Référente culture et éducation du groupe. Elle est <b>coautrice de la proposition de loi LFI de 2022</b> « visant à mettre fin à la concentration dans les médias et l'industrie culturelle », déposée avec Clémentine Autain, Thomas Portes et Aurélien Saintoul. C'est elle qui mène les trois entretiens culturels du samedi — cohérence assumée.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Que peut la loi : seuils de détention capitalistique, clause de conscience étendue, conditionnalité des aides publiques ?</li>
+<li>Comment on tient une position quand on dépend économiquement de celui qu'on dénonce — c'est explicitement le sujet de la tribune.</li>
+<li>La « bataille culturelle » est-elle un levier électoral réel ou un mot d'ordre confortable ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"11h45 – 13h15",l:"Louise-Félicité de Kéralio",k:"Émission",
+ ti:"En Campagne — Zapper Bolloré et son monde",
+ conflit:"Chevauche la dédicace de Raphaël Arnault à 12h30 (Village du livre) — mais 15 min suffisent pour faire l'aller-retour.",
+ html:`
+<h4>Le format</h4>
+<p>Émission produite par LFI, présentée par <b>Mathilde Panot</b>. Ce n'est pas un débat contradictoire mais un <b>plateau militant filmé</b> : très utile pour capter les éléments de langage, les chiffres et la mise en scène de la ligne « médias » du mouvement, beaucoup moins pour la nuance.</p>
+<h4>Deux dossiers s'y croisent — ne les confonds pas</h4>
+<p><b>1. « Zapper Bolloré »</b> — la tribune cinéma de mai 2026 (voir la fiche précédente) et, plus largement, la concentration. La ligne LFI de longue date : interdire à une même personne de détenir plus de <b>20 %</b> du capital d'un média dépassant un certain seuil d'influence, et réformer les aides à la presse, aujourd'hui captées en priorité par les grands groupes. Deux chiffres qui circulent dans les débats parlementaires : sur douze ans, l'<b>Arcom a pris 52 sanctions</b> contre des chaînes du groupe Vivendi/Bolloré (dont 16 pour la seule année 2024) ; et selon le rapport Oxfam sur les inégalités de janvier 2026, <b>10 milliardaires possèdent la majeure partie des médias français</b>, quatre d'entre eux contrôlant près de la moitié des chaînes de télévision.</p>
+<p><b>2. La « nouvelle loi Jean Zay »</b> — <i>c'est un autre sujet</i>, celui du <b>statut des artistes-auteurs</b>. Dans la foulée de l'affaire Grasset, <b>617 artistes-auteurs</b> ont signé en mai 2026 une tribune dans <i>Le Monde</i> réclamant, quatre-vingt-dix ans après la loi Jean Zay de 1936, une loi-cadre créant un véritable statut professionnel. L'argument central : les journalistes disposent d'une clause de conscience adossée à un contrat de travail et à une convention collective ; les artistes-auteurs n'ont ni l'un ni l'autre — l'intersyndicale rappelait en avril 2026 que les « branches professionnelles » invoquées par le ministère n'ont, faute de conventions collectives, aucune existence légale. La tribune est soutenue par les petits-enfants et ayants droit de Jean Zay.</p>
+<h4>Qui sera sur le plateau</h4>
+<p><b>Julien Delmaire</b> et <b>Néhémy Pierre-Dahomey</b> — les deux signataires de la tribune Jean Zay. Delmaire est poète et romancier (<i>Georgia</i>, <i>Delta blues</i>), venu du slam et des ateliers d'écriture, travaillant la créolité, la mémoire coloniale et les marges. Pierre-Dahomey est écrivain haïtien, philosophe de formation, auteur de <i>Rapatriés</i> (prix de la Vocation).</p>
+<p><b>Hadrien Clouet</b> — député LFI de Haute-Garonne, <b>sociologue du travail</b> de formation, spécialiste du chômage et des politiques d'emploi (Pôle emploi / France Travail). Auteur de <i>De quoi les jours fériés sont-ils le nom ?</i> (2025) et coauteur du livre collectif de l'Institut La Boétie <i>L'État et la révolution citoyenne</i> (2026). Profil chercheur : c'est celui qui apportera les chiffres.</p>
+<p><b>Noémie Fachan</b> — autrice de BD et illustratrice féministe.</p>
+<p><b>Issam El Khalfaoui</b> — <b>à connaître absolument, c'est un fil rouge de tes AMFIS.</b> Père de <b>Souheil El Khalfaoui</b>, tué à 19 ans par un tir policier lors d'un contrôle routier à Marseille le 4 août 2021. Il fonde en avril 2023, avec sa sœur Samia, l'association <b>Stop aux violences d'État (SAVE)</b>, dont l'exposition itinérante <b>« 435-1 m'a tué·e »</b> — celle qui est montée sur le site des AMFIS, avec visite guidée à 14h — est soutenue par la LDH et Amnesty International.<br>
+Le fond du dossier : l'<b>article L.435-1 du code de la sécurité intérieure</b>, issu de la loi Cazeneuve de 2017, autorise les policiers à faire usage de leur arme sur un véhicule dès lors qu'ils estiment ses occupants susceptibles d'être dangereux. Depuis, selon le communiqué commun SAVE / LDH / Syndicat de la magistrature / SAF / Amnesty, <b>au moins 35 occupants de véhicules ont été tués</b>, soit environ cinq fois plus qu'avant la loi ; 49 personnes sont mortes au cours d'une intervention policière en 2025 (19 par arme à feu), 66 en 2024 (27 par arme à feu).<br>
+Actualité immédiate : la proposition de loi d'<b>Éric Pauget (LR)</b> instaurant une <b>présomption de légitime défense</b> pour les forces de l'ordre a été adoptée à l'Assemblée le <b>7 juillet 2026</b> par les voix du centre, de la droite et de l'extrême droite. La pétition lancée le 26 juin par Issam El Khalfaoui sur le site de l'Assemblée a recueilli <b>plus de 730 000 signatures</b> — et a été <b>classée sans suite</b> par la commission des lois dans la nuit du 21 au 22 juillet 2026, par 35 voix contre 21. Le texte doit encore passer au Sénat ; une saisine du Conseil constitutionnel est envisagée.</p>`},
+
+{j:"Samedi 22 août",t:"12h30 – 13h15",l:"Village du livre",k:"Dédicace",
+ ti:"Raphaël Arnault — <i>Antifasciste</i>",
+ conflit:"Pendant l'émission « En Campagne ». Le Village du livre est en extérieur et la file est courte : 15 minutes de sortie suffisent.",
+ html:`
+<h4>Le livre</h4>
+<p><b>Antifasciste</b>, éditions La Dispute, parution annoncée le <b>2 octobre 2026</b> — encore une avant-première. À noter : un précédent titre, <i>Manuel de riposte antifasciste</i> (coécrit avec le sociologue <b>Ugo Palheta</b>), avait été annoncé pour mars 2026 avant d'être décalé et retravaillé, dans un contexte judiciaire et politique tendu.</p>
+<p><b>Contenu.</b> Récit politique à la première personne. Comment il devient militant antifasciste <b>à 15 ans, en 2010</b>, dans un Lyon où l'extrême droite tient le haut du pavé — d'abord comme façon de transformer sa peur en réponse politique. Puis la fondation de la <b>Jeune Garde en 2018</b>, en réaction au Bastion social. Il assume d'ouvrir les questions stratégiques : quelle pratique de l'autodéfense, comment recruter, quels liens avec les autres organisations, quelle stratégie médiatique, comment essaimer dans d'autres villes. Enfin son expérience de député. La thèse : le fascisme n'est plus une menace à redouter mais une réalité à affronter, et il faut un <b>« antifascisme intégral, de la rue à l'Assemblée »</b>. Style revendiqué nerveux et combatif.</p>
+<h4>L'auteur</h4>
+<p><b>Raphaël Arnault</b> — cofondateur de la Jeune Garde antifasciste (Lyon, 2018), élu <b>député de la 1ʳᵉ circonscription de Vaucluse (Avignon) en juillet 2024</b> face au RN, alors qu'il était <b>« fiché S »</b> — ce qui avait déclenché une vive polémique nationale. La Jeune Garde a été <b>dissoute par décret en juin 2025</b>, à l'initiative de Bruno Retailleau, dissolution <b>confirmée par le Conseil d'État le 30 avril 2026</b>. Arnault affirme que toute activité a cessé après le décret.</p>
+<h4>Le débat honnête à avoir</h4>
+<p>C'est le livre le plus clivant de ta sélection, y compris à gauche. Les questions réelles : la légalité et l'efficacité de l'autodéfense militante ; la frontière entre riposte et violence politique ; et surtout — l'antifascisme de rue est-il adapté à un RN qui se normalise <i>institutionnellement</i> ? <b>C'est exactement ce que Safia Dahani étudie</b> (voir la fiche de vendredi 15h30). Si tu fais les deux, tu tiens les deux bouts du problème.</p>`},
+
+{j:"Samedi 22 août",t:"13h30 – 14h15",l:"Village du livre",k:"Dédicace",
+ ti:"François Piquemal — <i>Élection sous influence</i>",
+ conflit:"Chevauche le créneau 13h30-15h (Pigasse / Lemaitre / patriarcat agricole). Sortir 20 min en début de créneau, ou faire la dédicace et arriver à 14h15.",
+ html:`
+<h4>Le livre</h4>
+<p><b>Élection sous influence</b>, préfacé par <b>Jean-Luc Mélenchon</b>, sortie nationale annoncée le <b>10 septembre 2026</b>. Piquemal le présente pour la toute première fois aux AMFIS.</p>
+<p><b>Sujet.</b> Ce qu'il décrit comme des <b>ingérences étrangères, qu'il dit israéliennes</b>, durant la campagne des municipales 2026 à Toulouse — ainsi que les faits, méthodes et événements qui ont marqué la séquence électorale.</p>
+<h4>Les faits établis, pour distinguer ce qui est acquis de ce qui est allégué</h4>
+<p>François Piquemal, tête de liste « Demain Toulouse », a été <b>battu au second tour le 28 mars 2026</b> par le maire sortant Jean-Luc Moudenc (LR), qui l'emporte avec <b>53,17 %</b>. Il annonce aussitôt une action en justice, demande l'<b>annulation du scrutin</b> et dépose une plainte pénale visant de faux sites et de faux comptes ayant diffusé de la désinformation pour le discréditer. Son équipe indique avoir été alertée par le réseau de coordination et de protection des élections, qui inclut <b>VIGINUM</b>, le service de l'État chargé des ingérences numériques étrangères. <i>Le Monde</i> avait documenté en mars une campagne coordonnée de dénigrement visant plusieurs candidats LFI.<br>
+<b>À ce stade, ce sont des allégations faisant l'objet d'une enquête, pas des faits jugés</b> — le livre est une contribution au débat, à lire comme telle.</p>
+<p><b>Autre élément de contexte</b>, pour ne pas être pris de court si le sujet surgit : en juin 2025, <i>Marianne</i> avait affirmé que Piquemal ne voulait pas de candidats blancs en tête de sa liste. Il a démenti catégoriquement et annoncé des poursuites contre le magazine.</p>
+<h4>L'auteur</h4>
+<p>Né en 1984 à Besançon, professeur d'histoire-géographie, ancien porte-parole du DAL 31, député LFI de la 4ᵉ circonscription de Haute-Garonne depuis 2022, aujourd'hui élu d'opposition à Toulouse. Connu pour son travail sur le mal-logement et pour un sens certain de la mise en scène parlementaire.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Quelles preuves techniques ? Comment se fait l'attribution d'une campagne d'influence, et que dit VIGINUM publiquement ?</li>
+<li>Que demande-t-on exactement au juge électoral, et quel est le seuil jurisprudentiel d'annulation ?</li>
+<li>Comment protéger un scrutin sans alimenter un récit complotiste — la ligne de crête du livre.</li></ul>`},
+
+{j:"Samedi 22 août",t:"13h30 – 15h",l:"Amphithéâtre Louise Michel",k:"Grand entretien",
+ ti:"Grand entretien avec Matthieu Pigasse",
+ conflit:"Même créneau que Pierre Lemaitre (Kéralio) et « Cultiver l'égalité » (Théroigne).",
+ html:`
+<h4>Pourquoi c'est le moment le plus inattendu du programme</h4>
+<p>Un <b>banquier d'affaires</b>, ancien directeur général de Lazard France, invité à l'université d'été d'un mouvement qui fait campagne sur « Faut-il interdire les milliardaires ? » — et interrogé par le coordinateur national de ce mouvement. La tension est le sujet.</p>
+<h4>Qui il est</h4>
+<p><b>Matthieu Pigasse</b>, né en 1968 à Clichy. Ancien conseiller de Dominique Strauss-Kahn à Bercy, banquier d'affaires spécialisé dans les restructurations de dettes souveraines, coactionnaire du groupe Le Monde (il a cédé une partie de ses parts à Xavier Niel en 2022). Fondateur en 2009 de la holding <b>Les Nouvelles Éditions indépendantes</b>, renommée <b>Combat</b> en 2021 : <b>Radio Nova</b>, <b>Les Inrockuptibles</b>, et un portefeuille de festivals (Rock en Seine, We Love Green, La Route du Rock).</p>
+<h4>Sa ligne, entièrement assumée</h4>
+<p>« Je veux mettre les médias que je contrôle dans le combat contre la droite radicale » (<i>Libération</i>, février 2025). Il a soutenu le Nouveau Front populaire en 2024, appelle à l'union la plus large, et déclarait en janvier 2026 sur France Inter vouloir <b>« peser le plus possible sur la présidentielle de 2027 »</b>, ajoutant qu'il n'excluait par principe rien — y compris une candidature. <i>Marianne</i> l'a qualifié de <b>« Bolloré de gauche »</b>, formule depuis reprise partout, y compris par ses détracteurs à droite. Il est en piste pour candidater à l'une des <b>six fréquences TNT</b> réattribuées d'ici 2027, avec un projet de chaîne d'info en continu de gauche.</p>
+<h4>Ce qu'il ne faut pas passer sous silence</h4>
+<p>La relance de Radio Nova est un vrai succès : audience <b>multipliée par quatre en deux ans</b>, près de 800 000 auditeurs selon Médiamétrie en avril 2026. Mais <i>Libération</i> a documenté en avril 2026 un climat de tensions internes et des accusations de <b>management brutal</b> visant notamment <b>Wassila Meddas</b>, sa compagne, nommée directrice des marques en mai 2025 — accusations qu'il relativise en les attribuant aux « tensions » liées au succès. Le 11 juin 2026, auditionné par une commission d'enquête sénatoriale sur la philanthropie, il a annoncé la création d'une <b>« Fondation Combat »</b>, qu'elle dirigera.</p>
+<h4>La tension intellectuelle du moment</h4>
+<p>LFI considère la <b>propriété milliardaire des médias comme un problème structurel</b>, indépendamment de la ligne éditoriale — d'où la règle des 20 %. Pigasse propose un <b>contre-empire de gauche</b>. Ce sont deux réponses <i>incompatibles</i> au même diagnostic. Toute la valeur du moment tient à savoir si Bompard pose la question.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Si la concentration est le problème, un pôle de gauche concentré est-il la solution ou la reproduction du mal ?</li>
+<li>Que pense-t-il de la règle des 20 % défendue par LFI — qui s'appliquerait à lui ?</li>
+<li>Quelle indépendance rédactionnelle réelle quand le propriétaire annonce vouloir peser sur une présidentielle ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"13h30 – 15h",l:"Louise-Félicité de Kéralio",k:"Grand entretien",
+ ti:"Grand entretien avec Pierre Lemaitre",
+ conflit:"Même créneau que Matthieu Pigasse (Amphithéâtre) et « Cultiver l'égalité » (Théroigne).",
+ html:`
+<h4>L'auteur</h4>
+<p><b>Pierre Lemaitre</b>, né en 1951, longtemps formateur pour adultes en littérature, venu tard à l'écriture. <b>Prix Goncourt 2013</b> pour <i>Au revoir là-haut</i>. Deux cycles : <i>Les Enfants du désastre</i> (Au revoir là-haut, Couleurs de l'incendie, Miroir de nos peines), puis <i>Les Années glorieuses</i> (Le Grand Monde, Le Silence et la Colère, Un avenir radieux, Les Belles Promesses). Son ambition affichée : <b>« feuilleter le siècle »</b> — le roman populaire comme forme d'intelligibilité historique, dans une filiation Zola/Dumas revendiquée. Homme de gauche déclaré, il a annoncé travailler à une nouvelle trilogie consacrée à la génération précédente des Pelletier.</p>
+<h4>Le livre (dédicace ensuite à 15h30-16h15)</h4>
+<p><b>Les Belles Promesses</b>, Calmann-Lévy, 6 janvier 2026, 512 p., 23,90 €. Quatrième et dernier volet de la tétralogie. L'intrigue court de <b>septembre 1963 au printemps 1964</b>, autour de la famille Pelletier. Ça commence par un incendie, un bébé et un sanglier. Motifs : la transformation de Paris par des travaux titanesques, le monde rural menacé par le <b>remembrement</b>, des femmes qui sortent de l'oubli, et un dilemme moral central — que doit-on à un frère quand la vérité qu'on devine pourrait le détruire ?</p>
+<h4>La lecture politique — c'est là que ça devient intéressant pour un public d'AMFIS</h4>
+<p>Le livre prend le <b>contre-pied du récit des Trente Glorieuses comme promesse tenue</b>. Il regarde précisément le moment où le progrès est présenté comme une évidence alors qu'il se paie en existences déplacées, en paysages abîmés, en vies « recadrées » au nom de la modernité. Plusieurs critiques relèvent aussi une satire des réseaux, des combines et de la communication qui supplantent le mérite. Écho direct avec la conférence « Nouvelle France, nouvelles ruralités » et avec le débat sur l'aménagement du territoire.</p>
+<h4>Réception critique — honnêtement contrastée</h4>
+<p>Succès commercial immédiat : <b>50 000 exemplaires en une semaine</b> (<i>Ouest-France</i>). <b>Télérama</b> salue un retour au polar « fichtrement bien tenu ». <b>Libération</b> décrit un slalom réussi entre social et suspense, grande histoire et petits désirs. Mais <b>Le Masque et la Plume</b> (France Inter) rend un avis mitigé, et <b>La Presse</b> (Québec) parle d'une « conclusion en demi-teinte », jugeant ce volume moins passionnant que <i>Un avenir radieux</i>, qui tenait du Le Carré. Consensus sur le métier et le rythme, débat sur le souffle.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Le roman populaire : outil politique ou consolation ?</li>
+<li>Que fait la fiction à la mémoire des Trente Glorieuses au moment où la droite et l'extrême droite en font un âge d'or perdu ?</li>
+<li>Le remembrement comme matrice de la désertification rurale — sujet qu'il partage avec la conférence ruralités du samedi soir.</li></ul>`},
+
+{j:"Samedi 22 août",t:"13h30 – 15h",l:"Anne-Josèphe Théroigne",k:"Conférence",
+ ti:"Cultiver l'égalité : les femmes face au patriarcat agricole",
+ conflit:"Même créneau que Pigasse (Amphithéâtre) et Lemaitre (Kéralio).",
+ html:`
+<h4>Le sujet</h4>
+<p>La place des femmes en agriculture : statut juridique, accès au foncier et au crédit, transmission, invisibilité du travail des conjointes, isolement et violences. <b>Un des rares créneaux du programme où le féminisme est traité par le travail et la propriété</b> plutôt que par le discours — et le seul plateau de ta sélection composé uniquement de praticiennes, sans universitaire.</p>
+<h4>Repères utiles avant d'entrer</h4>
+<ul><li>Le statut de <b>« conjoint collaborateur »</b> a longtemps privé les agricultrices de droits propres (retraite, congé maternité, protection en cas de séparation).</li>
+<li>L'accès au foncier passe par les <b>Safer</b> et par des transmissions familiales où la méfiance envers les porteuses de projet est documentée ; les agricultrices obtiennent en moyenne des <b>prêts bancaires plus faibles</b>.</li>
+<li>Enjeu croisé : le renouvellement des générations, avec une part croissante de <b>NIMA</b> (non issus du milieu agricole) et de femmes qui s'installent en bio.</li></ul>
+<h4>Les intervenantes</h4>
+<p><b>Céline Berthier</b> — militante à la <b>commission Femmes de la Confédération paysanne</b>. Le syndicat : classé à gauche, agroécologiste, anti-agro-industriel, deuxième force du syndicalisme agricole loin derrière la FNSEA. Sa commission Femmes travaille sur le statut, la parité dans les instances professionnelles et les violences.</p>
+<p><b>Virginie Roussel</b> — présidente de la Commission Installation Transmission d'<b>AGROBIO 35</b>, le réseau de l'agriculture biologique d'Ille-et-Vilaine. Angle très concret : comment on s'installe, comment on transmet, et pourquoi la bio attire davantage de femmes et de non-héritiers.</p>
+<p><b>Mathilde Hignet</b> — née en 1993 à Rennes, <b>ouvrière agricole</b> sur la ferme fruitière bio de ses parents (céréales, pommes de terre, pommes, cidre), fille, petite-fille et arrière-petite-fille d'agriculteurs, bac STAV, engagée au MRJC dès 15 ans, passée aussi par un Ehpad. Députée LFI de la 4ᵉ circonscription d'Ille-et-Vilaine depuis 2022, réélue en 2024, membre de la <b>commission des Affaires économiques</b>. Elle a été l'une des quatre rapporteures LFI sur la <b>loi d'orientation agricole</b> (2024), où elle a défendu des amendements sur la place des femmes dans le parcours d'installation — accès au crédit, méfiance des vendeurs de terres, stéréotypes sur les projets portés par des femmes —, sur la valorisation des pratiques agroécologiques et sur la visibilité des fermes à transmettre. Elle intervient régulièrement à l'Assemblée sur le mal-être paysan et sur le <b>taux de suicide dans la profession</b> (« un suicide tous les deux jours »). Elle se présente elle-même comme « paysanne en devenir ».</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Quelles mesures législatives précises : statut, congé maternité, retraite, portage foncier public ?</li>
+<li>Comment la Confédération paysanne se positionne face à des mobilisations agricoles largement captées par la FNSEA — et courtisées par le RN ?</li>
+<li>L'installation en bio comme levier féministe : constat ou espoir ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"13h30 – 15h",l:"Jean-Baptiste Belley",k:"Conférence",
+ ti:"Lutter contre les VSS et les discours masculinistes à l'ère du numérique",
+ conflit:"Quatrième option du créneau 13h30, avec Pigasse, Lemaitre et le patriarcat agricole.",
+ html:`
+<h4>Le sujet</h4>
+<p>Les cyberviolences de genre, et derrière elles l'économie des influenceurs masculinistes. Le fil : les violences en ligne ne sont pas « virtuelles » et ne sont pas un dérapage individuel, mais un système articulé à un projet politique.</p>
+<h4>Contexte</h4>
+<p>Le Sénat a mené en 2026 une <b>mission d'information sur le masculinisme</b> : lors des auditions du 30 avril, avocates, militantes et associations ont décrit l'ampleur des violences numériques visant les femmes, dénonçant un système nourri par les plateformes et insuffisamment combattu par la justice. Chiffre avancé : <b>84 % des victimes de violences en ligne sont des femmes</b>. Côté judiciaire, deux repères : <b>28 auteurs condamnés</b> en 2024 dans le procès du cyberharcèlement de Magali Berdah, et l'ouverture en septembre 2025 du procès de neuf hommes pour cyberharcèlement contre Typhaine D. Les procès restent rares au regard de la prévalence.</p>
+<h4>Les intervenantes</h4>
+<p><b>Laure Salmona</b> — autrice, artiste et militante féministe. Cofondatrice en <b>2016</b> de <b>Féministes contre le cyberharcèlement</b>, dont elle est aujourd'hui directrice, et à l'origine du hashtag international <b>#TwitterAgainstWomen</b>. Également cofondatrice de <b>#NousToutes</b>. Autrice du rapport d'enquête <i>Impact des violences sexuelles de l'enfance à l'âge adulte</i> (2015), coautrice avec Ketsia Mutombo de <i>Politiser les cyberviolences. Une lecture intersectionnelle des inégalités de genre sur Internet</i> (Cavalier Bleu, 2023), et de <i>15 idées reçues sur les cyberviolences et le cyberharcèlement</i> (Cavalier Bleu, 2025).<br>
+Sa grille, utile à noter : sur les <b>incels</b>, elle décrit une idéologie structurée autour de l'accès au corps des femmes comme un dû, avec un report du blâme sur les femmes plutôt qu'une remise en cause des normes de masculinité ; et surtout une <b>monétisation de la haine</b> — Andrew Tate, Alex Hitchens et consorts s'enrichissent en vendant, sous couvert de développement personnel ou de conseils en séduction, des méthodes de manipulation. Elle souligne que cette virilité est aussi <b>racialisée</b> : la haine y vise les femmes, les féministes, mais aussi les hommes qui ne correspondent pas aux normes, et les hommes racisés. Sa position de fond : <b>« pour lutter contre les cyberviolences, il faut combattre le sexisme hors-ligne »</b>.</p>
+<p><b>Lucie Daniel</b> — responsable de plaidoyer et d'études chez <b>Equipop</b>, ONG féministe franco-africaine spécialisée dans les droits et la santé sexuels et reproductifs. Equipop a publié un <b>rapport de référence sur les discours masculinistes en ligne</b>. <b>⚠️ Lien direct avec ta conférence de 15h30</b> : c'est Equipop qui a signé la riposte au « réarmement démographique » de Macron sous le titre « nos ovaires n'iront pas en guerre ». Même organisation, même grille — les deux créneaux se répondent.</p>
+<p><b>Marie Mesmeur</b> — députée LFI d'Ille-et-Vilaine, l'une des plus jeunes du groupe, engagée sur les droits des femmes et les questions de genre. Elle intervient aussi le vendredi sur la marchandisation de l'enseignement supérieur.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Régulation des plateformes : que permet réellement le DSA européen, et pourquoi si peu d'effets ?</li>
+<li>Comment poursuit-on juridiquement un harcèlement en meute, où chaque acte pris isolément semble mineur ?</li>
+<li>L'éducation à la vie affective et sexuelle à l'école, cible des offensives réactionnaires : que faire ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"15h30 – 17h",l:"Gracchus Babeuf",k:"Conférence",
+ ti:"Management algorithmique : la lutte des classes à l'heure du numérique",
+ conflit:"Trois de tes choix tombent à 15h30 : celui-ci, le « réarmement démographique » (Flora Tristan) et « Sondages et médias » (Belley).",
+ html:`
+<h4>Le sujet</h4>
+<p>L'IA au travail, non comme prophétie mais comme <b>outil de contrôle</b>. C'est le plateau « travail » le plus solide du programme : un journaliste d'enquête, une économiste du dialogue social, un sociologue du travail et une élue qui a légiféré.</p>
+<h4>Les intervenant·es</h4>
+<p><b>Juan Sebastián Carbonell</b> — sociologue du travail, spécialiste de l'industrie automobile, auteur de <i>Le futur du travail</i> (2022) et de <b><i>Un taylorisme augmenté. Critique de l'intelligence artificielle</i></b> (septembre 2025, 176 p.). <b>Sa thèse, à connaître avant d'entrer :</b> il refuse le débat piégé « l'IA va-t-elle tout changer / remplacer les travailleurs » et la replace dans l'histoire longue de l'organisation du travail. L'IA n'est pas une rupture mais une <b>intensification de la logique taylorienne</b> née chez Ford : décomposition du travail en tâches, séparation de la conception et de l'exécution. Le management algorithmique — l'organisation du travail et la gestion du personnel par des algorithmes — a pour but principal de <b>renforcer le contrôle et la surveillance de la main-d'œuvre</b>. Il montre aussi que les discours apologétiques sur le « rêve technologique » servent d'abord les intérêts du patronat.</p>
+<p><b>Clément Pouré</b> — journaliste indépendant, connu pour ses enquêtes sur l'extrême droite et sur la tech, auteur des <i>Nouveaux contremaîtres. Enquête sur la surveillance au travail à l'heure de l'IA</i> (2025). Il apporte le terrain : entrepôts, logistique, centres d'appel, scoring des salariés.</p>
+<p><b>Odile Chagny</b> — économiste, spécialiste du dialogue social et du numérique. C'est la voix « négociation collective » du plateau : que peuvent concrètement les syndicats face aux algorithmes — droit d'information, expertise du CSE, accès aux paramètres.</p>
+<p><b>Leïla Chaibi</b> — députée européenne LFI, la parlementaire qui a le plus travaillé le sujet des <b>travailleurs des plateformes</b> au Parlement européen (présomption de salariat, encadrement de la gestion algorithmique). C'est elle qui sait ce que l'Union a effectivement voté — et ce qu'elle n'a pas voté. Elle est aussi sur ton créneau de 17h30 sur l'IA d'intérêt général.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Que dit exactement la directive européenne sur le travail de plateforme concernant la gestion algorithmique, et où en est sa transposition en droit français ?</li>
+<li>Comment un CSE obtient-il l'expertise sur une boîte noire dont l'employeur lui-même ne maîtrise pas le code ?</li>
+<li>La question tranchante : faut-il <b>interdire</b> certains usages (scoring, surveillance biométrique) plutôt que les « encadrer » ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"15h30 – 17h",l:"Flora Tristan",k:"Conférence",
+ ti:"Contre le « réarmement démographique » : repenser la baisse de la natalité",
+ conflit:"Même créneau que « Management algorithmique » (Babeuf) et « Sondages et médias » (Belley).",
+ html:`
+<h4>Le contexte</h4>
+<p>L'expression vient d'<b>Emmanuel Macron, conférence de presse du 16 janvier 2024</b> : annonçant un grand plan contre l'infertilité et un « congé de naissance » mieux rémunéré remplaçant le congé parental, il évoque un « réarmement démographique » pour relancer la natalité. Contexte chiffré : la France est passée pour la première fois depuis la Seconde Guerre mondiale <b>sous les 700 000 naissances</b> en 2023 (678 000, soit -6,6 % en un an).</p>
+<h4>Les critiques — et la contre-critique, pour que tu aies les deux</h4>
+<p>Réactions immédiates : « Laissez nos utérus en paix » (Anne-Cécile Mailfert, Fondation des femmes). Le <b>Planning familial</b> dénonce des corps « mis au service de la Nation et du capitalisme » et rappelle que si l'on veut réellement agir sur la natalité, il faudrait s'attaquer aux causes — écoanxiété, précarité et inégalités, fermeture des maternités, dégradation des services publics, violences faites aux enfants. <b>Equipop</b> souligne que ce lexique est emprunté aux chefs d'État les plus conservateurs (Hongrie notamment) et aux mouvements masculinistes et d'extrême droite qui veulent « repeupler » l'Occident face à un prétendu déclin civilisationnel, dans un contexte où le thème raciste du « grand remplacement » a gagné en visibilité. La <b>CGT</b> y voit un lien implicite avec le « péril migratoire », citant Sébastien Chenu (RN, février 2023) : « je préfère qu'on fabrique des travailleurs français plutôt qu'on les importe ». Même au Sénat, la présidente centriste de la délégation aux droits des femmes jugeait le terme « mal choisi ».<br>
+<b>À l'inverse</b>, des démographes rappellent que la sémantique martiale s'inscrit dans une longue tradition française de politique familiale (redressement, relèvement), et estiment que l'accusation d'injonction à procréer relève d'une polémique militante plutôt que d'un consensus. À toi de trancher — mais mieux vaut connaître l'objection.</p>
+<h4>Les intervenantes</h4>
+<p><b>Fanny Gallot</b> — historienne, maîtresse de conférences, spécialiste du travail des femmes et du <b>féminisme populaire</b> (autrice notamment de <i>En découdre</i>, sur les ouvrières), co-animatrice du département d'histoire de l'Institut La Boétie. Elle assure aussi les formations « Genre et féminisme » du jeudi et intervient le samedi matin sur les institutions du collectivisme.</p>
+<p><b>Sarah Durocher</b> — présidente du <b>Planning familial</b>, mouvement féministe d'éducation populaire vieux de près de soixante-dix ans, ancré territorialement, qui se bat pour l'autonomie des personnes — le choix de mener ou non une grossesse à terme — et la simplification des parcours.</p>
+<p><b>Manon Aubry</b> — coprésidente du groupe de la Gauche au Parlement européen, ancienne d'Oxfam, spécialiste de la justice fiscale et des multinationales. Elle apportera la <b>dimension européenne</b> : offensives anti-avortement en Pologne, en Hongrie, en Italie, et financement de l'internationale réactionnaire. Elle est aussi sur le temps fort « Faut-il interdire les milliardaires ? » du vendredi.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>À quoi ressemble une politique familiale de gauche assumée — services publics, logement, congés — sans injonction à la procréation ?</li>
+<li>Comment répondre au fait démographique (vieillissement, financement des retraites) sans céder au natalisme ?</li>
+<li>Et l'articulation avec l'immigration, que le débat public évite systématiquement.</li></ul>`},
+
+{j:"Samedi 22 août",t:"15h30 – 17h",l:"Jean-Baptiste Belley",k:"Conférence",
+ ti:"Sondages et médias : comment manipuler l'opinion ?",
+ conflit:"Même créneau que « Management algorithmique » (Babeuf) et le « réarmement démographique » (Flora Tristan).",
+ html:`
+<h4>Le sujet</h4>
+<p>La fabrique de l'opinion, à huit mois d'une présidentielle où les sondages structurent déjà le récit — et où LFI conteste frontalement leur usage.</p>
+<h4>Les intervenant·es</h4>
+<p><b>Hugo Touzet</b> — sociologue, thèse soutenue en 2021 à Sorbonne Université (<i>Le travail de l'opinion publique. Sociologie des professionnel·les du sondage d'opinion</i>), coauteur de <i>Sociologie de l'opinion publique</i> (PUF, 2020) et de <i>Votes populaires ! Les bases sociales de la polarisation électorale en 2017</i> (Croquant, 2022). Son livre : <b><i>Produire l'opinion. Une enquête sur le travail des sondeurs</i></b> (Éditions de l'EHESS, coll. « Cas de figure », septembre 2025, 310 p., 17 €).<br>
+<b>Attention au contresens :</b> ce n'est pas un pamphlet anti-sondages. Touzet s'écarte du débat théorique entre partisans et opposants pour étudier le <b>travail ordinaire</b> des sondeurs — une approche par la sociologie du travail et des organisations, saluée comme novatrice. Ce qu'il en ressort : le milieu est majoritairement <b>féminin surtout aux échelons inférieurs</b>, jeune, diplômé de masters de sciences sociales ou d'IEP, presque intégralement en CDI, <b>peu encadré</b>, et travaillant <b>dans l'urgence</b> parce que les marges des instituts sont minces et les contrats s'enchaînent. Il rappelle les trois postulats que Bourdieu imputait aux sondeurs — tout le monde peut avoir une opinion, toutes les opinions se valent, il y a accord sur les questions qui méritent d'être posées — et la thèse de l'opinion sondagière comme « artefact », les enquêtés répondant à des questions qu'ils ne se posent pas.<br>
+<b>La limite du livre, à garder en poche :</b> plusieurs recensions relèvent qu'il ne traite pas les journalistes, pourtant « principaux fabricants d'opinion », alors même que Touzet reconnaît qu'une compréhension complète du monde des instituts impliquerait d'y intégrer une analyse des médias. C'est exactement le sujet annoncé du plateau — pose-lui la question.<br>
+<b>À savoir aussi :</b> l'Institut La Boétie a publié en février 2026 une note de lecture élogieuse de cet ouvrage. Le plateau n'est pas neutre.</p>
+<p><b>Elia Stebach</b> — ancienne chargée du suivi de la France chez <b>Europe Elects</b>, agrégateur européen de sondages. Elle apporte le versant technique : redressements, marges d'erreur, effets de maison, agrégation, et ce que valent réellement les écarts d'un point.</p>
+<p><b>Antoine Léaument</b> — député LFI de l'Essonne, co-animateur de l'espace communication du mouvement, ancien responsable des réseaux sociaux de Jean-Luc Mélenchon, très forte audience numérique. Registre : vulgarisation offensive, dénonciation du « couple médias-sondages ». Il assure aussi les formations « Militer sur les réseaux sociaux » et la Fête de la Déclaration des droits de l'Homme.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Où passe la ligne entre critique méthodologique légitime et délégitimation politique d'un résultat qui déplaît ?</li>
+<li>Que changent les nouveaux entrants comme Cluster 17, avec leurs typologies d'électorats ?</li>
+<li>Et le point aveugle du livre : qui commande les sondages, qui les titre, qui les commente ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"17h30 – 19h",l:"Amphithéâtre Louise Michel",k:"Temps fort",
+ ti:"Comment appliquer un programme économique de rupture ?",
+ conflit:"Quatre de tes choix tombent à 17h30 : celui-ci, Vuillard (Kéralio), Mami Watta (Pauline Léon) et l'IA d'intérêt général (Oswald).",
+ html:`
+<h4>Le sujet</h4>
+<p>Le chiffrage et la faisabilité — c'est le temps fort le plus technique du week-end, et de loin le plus utile si tu veux pouvoir argumenter concrètement plutôt que par principe.</p>
+<h4>Le contexte : la séquence budgétaire 2026 a été un échec pour la gauche</h4>
+<p>La <b>taxe Zucman</b> — un impôt plancher de 2 % sur les patrimoines d'au moins 100 millions d'euros, <b>biens professionnels inclus</b>, visant environ 1 800 foyers — a été défendue par les quatre groupes de gauche, <b>rejetée en commission des finances le 20 octobre 2025</b>, puis rejetée dans l'hémicycle. Coquerel résume la configuration : « un socle commun et le RN s'entendent pour refuser toutes les mesures de justice fiscale ». Il juge la version allégée proposée par le PS « ratée » (seuil trop haut) et la taxe gouvernementale sur les holdings inopérante <b>parce qu'elle exclut les biens professionnels</b> — le cœur du problème, hérité de l'exclusion de « l'outil de travail » lors de la création de l'ISF en 1980, qui explique que l'ISF touchait très peu les milliardaires. Le gouvernement Lecornu avait annoncé renoncer au 49.3 ; Coquerel qualifiait cela de « leurre », anticipant un passage par ordonnances via les délais constitutionnels.</p>
+<h4>Les intervenant·es</h4>
+<p><b>Anne-Laure Delatte</b> — économiste, <b>directrice de recherche au CNRS</b>, ancienne directrice adjointe du CEPII, ancienne membre du Conseil d'analyse économique auprès du Premier ministre, chercheuse invitée à Princeton. Spécialiste de macroéconomie internationale, de la crise de l'euro, de la banque transfrontalière et des paradis fiscaux. Son livre <b><i>Riches ensemble ! Du bon usage des dépenses publiques</i></b> (Seuil, coll. Documents, 224 p., 19 €) paraît le <b>11 septembre 2026</b> — encore une avant-première. Thèse annoncée : déconstruire les discours alarmistes sur la prétendue faillite du modèle français, montrer que le niveau des dépenses publiques s'explique largement par la <b>dynamique démographique</b>, et déplacer l'urgence vers la <b>qualité des investissements</b>, notamment en éducation. C'est un argumentaire anti-austérité adossé à la comptabilité publique plutôt qu'à la dénonciation morale — ce qui le rend redoutable en débat.</p>
+<p><b>Clément Carbonnier</b> — professeur d'économie, codirecteur de l'axe de recherche sur les politiques socio-fiscales à Sciences Po. Spécialiste de l'évaluation des aides publiques aux entreprises (CICE) et de l'incidence fiscale. Il donne aussi la formation « L'économie selon Marx » le jeudi.</p>
+<p><b>Éric Coquerel</b> — député LFI de Seine-Saint-Denis, <b>président de la commission des finances</b> de l'Assemblée nationale depuis 2022. Poste stratégique : il lui donne des pouvoirs de contrôle sur pièces et sur place, et une visibilité permanente sur les arbitrages budgétaires.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Quelles recettes, <b>chiffrées, dès la première année</b> — et à quel horizon les dépenses nouvelles ?</li>
+<li>Que fait-on du blocage parlementaire : 49.3, ordonnances, dissolution, référendum ?</li>
+<li>La question qu'on leur posera de toute façon : la fuite des capitaux et l'exil fiscal — quelle réponse technique, pas rhétorique ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"17h30 – 19h",l:"Louise-Félicité de Kéralio",k:"Grand entretien",
+ ti:"Grand entretien avec Éric Vuillard",
+ conflit:"Même créneau que le temps fort économique (Amphi), Mami Watta (Pauline Léon) et l'IA (Oswald). Sa dédicace suit à 19h-19h45 au Village du livre.",
+ html:`
+<h4>L'auteur</h4>
+<p><b>Éric Vuillard</b>, né à Lyon en 1968, écrivain et cinéaste. <b>Prix Goncourt 2017</b> pour <i>L'Ordre du jour</i>, sur la compromission des élites industrielles et financières allemandes avec le régime nazi. Œuvre : <i>Conquistadors</i>, <i>La Bataille d'Occident</i>, <i>Congo</i>, <i>Tristesse de la terre</i> (Buffalo Bill et le Wild West Show), <i>14 Juillet</i>, <i>La Guerre des pauvres</i> — paru en plein mouvement des gilets jaunes —, <i>Une sortie honorable</i> (l'Indochine et les élites françaises). Sa forme : le <b>récit court, documenté, lapidaire</b>, dirigé contre l'establishment, qui refuse la reconstitution romanesque et assume d'être une interprétation plutôt qu'une vérité historique.</p>
+<h4>Le livre</h4>
+<p><b>Les orphelins. Une histoire de Billy the Kid</b>, Actes Sud, coll. « Un endroit où aller », janvier 2026, 176 p., 20,90 €.<br>
+Sujet : la vie quasi invérifiable de William Bonney — ou McCarty, ou Antrim — mort en 1881 à vingt et un ans. À partir d'une documentation très maigre, et d'une photographie où figure Jesse Evans, « un gamin de vingt ans, à demi cherokee », qui serait à l'origine du livre, Vuillard arrache le desperado à sa mythologie pour éclairer la <b>constitution politique et mythique des États-Unis</b>. Titres de chapitres révélateurs : « Naissances », « La fête », « Démocratie », « Une histoire de l'infamie », « Chasse à l'homme », « Mort de Billy ». La violence de l'Ouest qu'il décrit n'est pas celle des westerns mais celle, inhérente, des <b>mécanismes de l'économie capitaliste</b> ; ses « orphelins » sont des enfants perdus qui ont payé au prix fort une « liberté folle et factice ».</p>
+<h4>Réception — contrastée, et c'est intéressant</h4>
+<p><b>Diacritik</b> est enthousiaste sur l'écriture « tenue et tendue », « vive et intense ». <b>En attendant Nadeau</b> relève le paradoxe d'une œuvre qui semble se répéter tout en se déclinant, et salue une « lecture à multiples étages » obligeant à évaluer « l'impériosité de la fiction dans nos existences collectives ». <b>Culture-Tops</b> loue la recherche archivistique et le style incandescent — mais reproche une <b>« pensée manichéenne »</b> qui accable systématiquement les démocraties occidentales et le capitalisme, alors qu'il y aurait matière à tempérer. C'est la critique récurrente adressée à Vuillard depuis <i>Une sortie honorable</i>, et elle vaut d'être posée.</p>
+<p>Il est interviewé par <b>Paul Vannier</b>, député LFI du Val-d'Oise, professeur d'histoire-géographie de formation, corapporteur de la commission d'enquête sur le financement de l'enseignement privé (dossier Bétharram). Il intervient aussi le vendredi sur les stages obligatoires et la mort au travail.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Pourquoi toujours les vaincus, les marges, les figures salies par les récits officiels ?</li>
+<li>Le récit court comme forme politique : que permet-il que le roman ne permet pas ?</li>
+<li>Et frontalement : le manichéisme reproché est-il un défaut ou un parti pris assumé ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"17h30 – 19h",l:"Pauline Léon",k:"Grand entretien",
+ ti:"Grand entretien avec Mami Watta",
+ conflit:"Même créneau que le temps fort économique, Vuillard et l'IA. Mais elle remonte sur scène le soir même à 22h30 avec Habibitch.",
+ html:`
+<h4>Qui elle est</h4>
+<p><b>Mami Watta</b>, drag queen ivoirienne, membre de la <b>scène ballroom parisienne</b>. Révélée au public français par la <b>saison 2 de Drag Race France</b>, où elle se hisse jusqu'en finale. En 2025 elle intègre le casting de <b>Drag Race France All Stars</b> (diffusé sur France 2 à partir du 10 juillet 2025) et en sort <b>gagnante</b>, devenant la nouvelle reine du drag français.</p>
+<p><b>Le nom, qui est tout le sujet.</b> Accusée durant toute son enfance d'être « habitée par l'esprit Mami Watta » — déesse aquatique du culte vaudou africain — et sommée de s'en libérer, elle décide plus tard de <b>se réapproprier ce nom</b>. Un geste de revendication culturelle et d'affirmation identitaire, qui transforme une stigmatisation en signature. Ses références revendiquées : Beyoncé, Grace Jones, Naomi Campbell, et Abla Pokou, reine baoulé.</p>
+<p>Elle s'entretient avec <b>Danièle Obono</b>, députée LFI de Paris, l'une des voix les plus exposées du groupe sur l'antiracisme et les questions décoloniales, membre de la coordination des espaces du mouvement.</p>
+<h4>Pourquoi c'est politique et pas seulement culturel</h4>
+<p>Le drag est devenu une <b>cible privilégiée des offensives réactionnaires</b> : annulations de lectures drag pour enfants, pressions municipales, campagnes de harcèlement en ligne. La présence de plusieurs artistes drag au programme — le Drag Show du jeudi, la viewing party de Drag Race, ce grand entretien, la performance de clôture — est un positionnement assumé du mouvement, pas une animation.</p>
+<h4>La boucle de ta journée</h4>
+<p>Tu l'entends parler à 17h30, tu la vois faire à 22h30 avec Habibitch sur la Grande scène. Discours l'après-midi, geste le soir : c'est l'enchaînement le plus cohérent de ton samedi.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>La trajectoire drag comme récit de classe et de migration, au-delà de l'identité.</li>
+<li>La télévision grand public : véhicule d'acceptation, ou neutralisation d'une contre-culture ?</li>
+<li>Que demande concrètement la scène drag en termes de droits et de protection, pas seulement de visibilité ?</li></ul>`},
+
+{j:"Samedi 22 août",t:"17h30 – 19h",l:"John Oswald",k:"Conférence",
+ ti:"Mettre l'intelligence artificielle au service de l'intérêt général",
+ conflit:"Même créneau que le temps fort économique, Vuillard et Mami Watta. C'est le pendant « politique publique » de ta conférence de 15h30.",
+ html:`
+<h4>Le sujet</h4>
+<p>Si la conférence de 15h30 traite l'IA <b>au travail</b>, celle-ci traite l'IA <b>dans l'État et la société</b>. Les deux se complètent — et Leïla Chaibi fait le pont entre les deux.</p>
+<h4>Les intervenant·es</h4>
+<p><b>Hubert Guillaud</b> — journaliste et essayiste, ancien rédacteur en chef d'<i>InternetActu</i>, aujourd'hui à la tête du site <b>Dans les algorithmes</b>. Auteur de <i>Coincés dans Zoom</i> (2022) et de <b><i>Les algorithmes contre la société</i></b> (La Fabrique, avril 2025, 176 p., 14 €).<br>
+<b>Sa thèse, très concrète, et c'est sa force :</b> pendant qu'on vante les prouesses futures de l'IA, les algorithmes ont envahi <b>à bas bruit</b> les organismes sociaux qui touchent des millions de gens, sans apporter aucun progrès. À la <b>CAF</b>, ils exacerbent la logique austéritaire et le contrôle des pauvres pour des économies dérisoires — un détail qui frappe : si vous avez perçu un trop-perçu par erreur de l'administration et que vous le remboursez, vous basculez malgré tout dans la liste des fraudeurs potentiels. À <b>France Travail</b>, l'automatisation a désorganisé les services et compliqué l'accès à l'indemnisation. Dans <b>Parcoursup</b>, conçu pour gérer la pénurie de places, la motivation et la vocation des élèves disparaissent derrière la seule rationalité des moyennes. Il décrit des systèmes « non seulement défaillants et opaques mais <b>intrusifs et despotiques</b> ». <i>Le Monde</i> a parlé d'une « dérive fascisante ».<br>
+<b>Le point à noter absolument :</b> le danger qu'il pointe n'est pas la technologie en soi mais la <b>convergence entre un projet numérique discriminant et des projets politiques d'extrême droite</b> qui n'auraient plus qu'à se saisir d'outils déjà conçus en conformité avec leurs objectifs.</p>
+<p><b>Anne Alombert</b> — philosophe, maîtresse de conférences, spécialiste des techniques et du numérique, dans la filiation de Bernard Stiegler. Autrice de <i>Schizophrénie numérique</i> (2023) et de <b><i>De la bêtise artificielle</i></b> (2025). Sa grille, complémentaire de celle de Guillaud : le risque n'est pas que la machine devienne intelligente, mais que <b>nos facultés s'atrophient</b> — prolétarisation des savoirs, standardisation des expressions. Elle plaide pour des technologies contributives et une réappropriation collective, plutôt qu'un simple encadrement éthique.</p>
+<p><b>Leïla Chaibi</b> — députée européenne LFI (voir la fiche de 15h30). <b>René Pilato</b> — député LFI de Charente, ancien enseignant, membre de la commission des affaires culturelles et de l'éducation.</p>
+<h4>Questions à garder en tête</h4>
+<ul><li>Quelle doctrine publique : interdiction de certains usages, moratoire, ou service public de l'algorithme ?</li>
+<li>Que fait réellement l'AI Act européen sur les usages administratifs — et qu'est-ce qu'il laisse passer ?</li>
+<li>Le point aveugle habituel : le coût écologique des infrastructures et la souveraineté des data centers.</li></ul>`},
+
+{j:"Samedi 22 août",t:"20h30 – 23h",l:"Amphithéâtre Louise Michel",k:"Cinéma",
+ ti:"Mauvaise étoile — avant-première",
+ conflit:"Chevauche Habibitch (22h) et la performance Habibitch X Mami Watta (22h30) sur la Grande scène.",
+ html:`
+<h4>Le film</h4>
+<p><b>Avant-première</b>, avec débat après la projection en présence des réalisateur·rices. Réalisé par <b>Lola Cambourieu et Yann Berlier</b>, avec Noëmie Édé-Decugis, Hugo Carton et Anouk Berlier-Cambourieu.</p>
+<p><b>Le pitch :</b> en pleine canicule dans une banlieue pavillonnaire du sud de la France, Alex reproche une fois de plus à Kiki d'avoir merdé. Pourtant Kiki crève d'envie de lui faire plaisir.</p>
+<h4>Pourquoi c'est là</h4>
+<p>C'est le <b>seul moment de fiction contemporaine</b> du programme — les autres projections sont des documentaires militants. Registre social et intime, corps et marges en périphérie, plutôt que démonstration politique. Le duo Cambourieu-Berlier vient du court métrage et travaille cette matière-là. Séance longue : <b>2h30 avec le débat</b>, c'est un vrai engagement de soirée.</p>
+<h4>L'arbitrage de fin de soirée</h4>
+<p>Si tu veux aussi la Grande scène : sors vers <b>22h15</b>, tu auras vu le film en entier et tu manqueras la fin du débat, mais tu attrapes le cœur de la performance Habibitch X Mami Watta. Si tu restes jusqu'au bout, tu rates le concert — les deux se terminent vers 23h.</p>`},
+
+{j:"Samedi 22 août",t:"22h – 23h30",l:"Grande scène",k:"Concert",
+ ti:"Habibitch X Mami Watta",
+ conflit:"Chevauche la projection de « Mauvaise étoile » (20h30-23h, Amphithéâtre).",
+ html:`
+<h4>Habibitch</h4>
+<p>Artiste-activiste <b>queer, féministe, décoloniale et antifasciste</b>, née en Algérie et basée à Paris. Danseuse professionnelle, membre de la <b>scène ballroom</b>, DJ et chorégraphe — avec une formation en <b>sociologie</b> qu'elle revendique et intègre à son travail. Elle circule des espaces ballroom aux lieux les plus institutionnels (Maison de la danse à Lyon, entre autres), et ses prises de parole sont toujours intersectionnelles.</p>
+<h4>Le livre — sorti en mai, et c'est la clé de lecture</h4>
+<p><b>Décoloniser le dancefloor</b>, Les Liens qui libèrent, <b>13 mai 2026</b>. Il met par écrit, neuf ans après, sa <b>conférence dansée</b> du même nom devenue un phénomène. Le propos : le dancefloor n'est pas l'espace neutre qu'on croit ; il s'agit de <b>« danser la politique et politiser la danse »</b>. La phrase d'accroche donne le ton : « Je suis le pont céleste qui traverse la Méditerranée, de l'Algérie à la France, le pont culturel entre l'arabité et la queerness, le pont mémoriel de mes ancêtres enfumé·es par certain·es des vôtres, le pont identitaire entre antifascisme et flamboyance. »</p>
+<h4>Le déroulé</h4>
+<p>Habibitch entre à <b>22h</b>. <b>Mami Watta la rejoint à 22h30</b> pour une performance unique — la même artiste que tu auras entendue en grand entretien à 17h30. C'est la clôture de ton samedi, et elle boucle deux fils de ton week-end : celui du drag comme geste politique, et celui de la fête comme espace de pouvoir que tu auras ouvert le vendredi avec la conférence sur la loi RIPOST. La version législative le vendredi, la version incarnée le samedi soir.</p>`}
+];
+
+const DAYS = [
+ {k:"sel",n:"★ Ma sélection",s:"12 fiches"},
+ {k:"jeu",n:"Jeudi 20",s:"Rappel"},
+ {k:"ven",n:"Vendredi 21",s:"Arrivée ~17h"},
+ {k:"sam",n:"Samedi 22",s:"Journée pleine"},
+ {k:"dim",n:"Dimanche 23",s:"Meeting"}
+];
+const SLOTS = {
+ sel:[],
+ jeu:["13h30 – 15h","15h – 15h30","15h30 – 17h","17h30 – 19h","Soirée"],
+ ven:["10h – 11h30","11h30 – 13h15","13h30 – 15h","15h – 15h30","15h30 – 17h","17h30 – 19h","Soirée"],
+ sam:["10h – 11h30","11h30 – 13h15","13h30 – 15h","15h – 15h30","15h30 – 17h","17h30 – 19h","Soirée"],
+ dim:["Matinée"]
+};
+// début en minutes pour le filtre "dès mon arrivée"
+const SLOTSTART = {"10h – 11h30":600,"11h30 – 13h15":690,"13h30 – 15h":810,"15h – 15h30":900,"15h30 – 17h":930,"17h30 – 19h":1050,"Soirée":1155,"Matinée":540};
+
+let day="sel", view="grid", fKinds=new Set(), fThemes=new Set(), q="", onlyPicked=false, fromArrival=true;
+const picked=new Set(SEL);
+const key=e=>e.d+"|"+e.t+"|"+e.ti;
+
+/* ---- day tabs ---- */
+const daysEl=document.getElementById("days");
+DAYS.forEach(dd=>{
+  const b=document.createElement("button");
+  b.className="day";b.setAttribute("role","tab");b.dataset.day=dd.k;
+  b.innerHTML=dd.n+"<small>"+dd.s+"</small>";
+  b.setAttribute("aria-selected",dd.k===day);
+  b.onclick=()=>{day=dd.k;[...daysEl.children].forEach(c=>c.setAttribute("aria-selected",c.dataset.day===day));render();};
+  daysEl.appendChild(b);
+});
+
+/* ---- filter chips ---- */
+function chips(host,values,set){
+  values.forEach(v=>{
+    const b=document.createElement("button");
+    b.className="chip";b.textContent=v;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));render();};
+    host.appendChild(b);
+  });
+}
+chips(document.getElementById("kinds"),["Temps fort","Grand entretien","Conférence","Formation","Dédicace","Concert","Cinéma","Fête","Parole aux luttes","Présentation","Émission","Meeting"],fKinds);
+chips(document.getElementById("themes"),[...new Set(E.map(e=>e.th))].sort((a,b)=>a.localeCompare(b,"fr")),fThemes);
+
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+  view=b.dataset.view;
+  document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.view===view));
+  render();
+});
+document.getElementById("q").oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
+document.getElementById("onlyPicked").onclick=e=>{onlyPicked=!onlyPicked;e.currentTarget.setAttribute("aria-pressed",onlyPicked);render();};
+document.getElementById("fromArrival").onclick=e=>{fromArrival=!fromArrival;e.currentTarget.setAttribute("aria-pressed",fromArrival);render();};
+
+function match(e){
+  if(fKinds.size&&!fKinds.has(e.k))return false;
+  if(fThemes.size&&!fThemes.has(e.th))return false;
+  if(onlyPicked&&!picked.has(key(e)))return false;
+  if(q&&!(e.ti+" "+e.p+" "+e.l+" "+e.th+" "+e.k).toLowerCase().includes(q))return false;
+  return true;
+}
+const isPast=e=>fromArrival&&(e.d==="jeu"||(e.d==="ven"&&SLOTSTART[e.s]<1020));
+
+function card(e,showLieu){
+  const div=document.createElement("div");
+  div.className="ev"+(picked.has(key(e))?" pick":"")+(isPast(e)?" past":"");
+  div.tabIndex=0;div.style.borderLeftColor=KCOL[e.k]||"#6C6483";
+  div.innerHTML='<div class="hh">'+e.t+' · <span class="kind" style="color:'+(KCOL[e.k]||"#6C6483")+'">'+e.k+'</span></div>'+
+    '<div class="ti">'+e.ti+'</div><div class="pp">'+e.p+'</div>'+
+    (showLieu?'<div class="lieu">📍 '+e.l+'</div>':'')+'<span class="th">'+e.th+'</span>';
+  const toggle=()=>{const k=key(e);picked.has(k)?picked.delete(k):picked.add(k);render();};
+  div.onclick=toggle;
+  div.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();toggle();}};
+  return div;
+}
+
+function renderFiches(){
+  const board=document.getElementById("board");board.innerHTML="";
+  const intro=document.createElement("div");intro.className="continu";intro.style.borderLeftColor="#F0362A";
+  intro.innerHTML=`<h3>Vendredi : de Valence TGV au site</h3><ul>
+  <li><b>13h00 — arrivée Valence TGV.</b> Va directement à l'arrêt des navettes gratuites. <b>Ne traîne pas :</b> le vendredi, la ligne Valence TGV ↔ Ô Lac passe <b>toutes les 40 min entre 12h et 14h</b>, puis <b>seulement toutes les heures de 14h à 20h</b>. Rater la navette de ~13h20 ou ~13h40 peut te coûter une heure sèche.</li>
+  <li><b>~14h00 — arrivée sur site.</b> L'arrêt est au niveau du rond-point avant les deux parkings principaux, suivre la signalétique.</li>
+  <li><b>Bagagerie : parking 1, à proximité de l'entrée.</b> Horaires du vendredi : 9h-12h30, puis <b>13h30-19h30</b>, puis 20h30-0h15. Elle vient donc de rouvrir quand tu arrives — timing correct. Note la coupure <b>19h30-20h30</b> : si tu as besoin de quelque chose pour la soirée, récupère-le avant 19h30.</li>
+  <li><b>Contrôle d'entrée :</b> gourdes obligatoirement <b>vides</b>, aucun objet en verre (même une gourde), pas d'objets métalliques sauf gourdes métal, pas d'aérosols hors brumisateur et crème solaire. Ce qui est refusé part à la consigne.</li>
+  <li><b>Ce que ça donne :</b> tu es opérationnel vers <b>14h15-14h30</b>. Le créneau 13h30-15h est largement entamé — utilise ces 30 minutes pour repérer les salles, le Village du livre et l'expo « 435-1 m'a tué·e ». Ton premier vrai rendez-vous est le temps fort de <b>15h30</b>. La dédicace de Clémence Guetté à 11h30 est perdue.</li>
+  <li><b>Le soir :</b> plus aucune entrée sur site après <b>21h</b>, et <b>toute sortie est définitive à partir de 21h30</b>. Si tu dors à l'extérieur, tu restes jusqu'au bout — navettes retour vers Valence ville et Valence TGV toutes les 10 à 20 min jusqu'à 0h20.</li>
+  <li><b>Dimanche :</b> site ouvert 9h-14h, meeting à 10h. Navettes retour Ô Lac ↔ Valence TGV de <b>13h à 15h, toutes les 30 min</b> — cale ton train en conséquence.</li></ul>
+  <p style="margin:10px 0 0;font-size:13px"><b>Comment lire les fiches :</b> une par moment retenu, dans l'ordre chronologique, y compris les créneaux concurrents signalés en rouge. Ces 24 moments sont surlignés en or dans les onglets Vendredi et Samedi. Pour les élu·es, les votes scrutin par scrutin sont vérifiables sur <b>datan.fr</b> et <b>nosdeputes.fr</b>.</p>`;
+  board.appendChild(intro);
+
+  let curJ="";
+  FICHES.forEach(f=>{
+    if(f.j!==curJ){curJ=f.j;
+      const bar=document.createElement("div");bar.className="slotbar";bar.style.marginTop="26px";bar.textContent=curJ;
+      board.appendChild(bar);}
+    const art=document.createElement("article");art.className="fiche";
+    art.innerHTML=
+      '<div class="fh"><span class="fk" style="background:'+(KCOL[f.k]||"#6C6483")+'">'+f.k+'</span>'+
+      '<span class="ft">'+f.t+'</span><span class="fl">📍 '+f.l+'</span></div>'+
+      '<h3 class="fti">'+f.ti+'</h3>'+
+      (f.conflit?'<p class="conflit">⚠️ Concurrence : '+f.conflit+'</p>':'')+
+      '<div class="fbody">'+f.html+'</div>';
+    board.appendChild(art);
+  });
+
+  const arb=document.createElement("div");arb.className="continu";
+  arb.innerHTML=`<h3>Arbitrages proposés</h3><ul>
+  <li><b>Ven. 17h30 — Amphi (Chatelain/Panot) ou Nardal (la fête) ?</b> L'amphi sera filmé et rediffusé ; la salle Nardal, presque certainement pas. Pour du contenu rare, avec des acteurs de terrain sur un texte voté il y a un mois : Nardal.</li>
+  <li><b>Ven. 20h15 — Dinaa ou Kanaky ?</b> Dinaa en entier puis rejoindre la discussion du documentaire vers 21h20, ou une demi-heure de concert puis le film depuis le début. Et quoi qu'il arrive, sois sur l'Esplanade à <b>23h</b> pour le spectacle sur le lac : vingt minutes, création unique.</li>
+  <li><b>Sam. 10h — Palestine ou Mouglalis ?</b> Le temps fort de l'amphi sera capté ; c'est aussi le plateau le plus dense en information juridique du week-end.</li>
+  <li><b>Sam. 12h30</b> — la dédicace Arnault se fait en 15 minutes sans rater l'essentiel de l'émission.</li>
+  <li><b>Sam. 13h30 — quatre options.</b> Pigasse est le plus imprévisible (un banquier face au coordinateur de LFI). Lemaitre le plus littéraire. Le patriarcat agricole et les VSS numériques sont les plus concrets et les moins couverts. Si un seul : Pigasse. Si tu veux ce que personne ne racontera : Théroigne ou Belley. Et passe au Village du livre en début de créneau pour Piquemal (13h30-14h15) — les grands entretiens montent en puissance dans leur seconde moitié.</li>
+  <li><b>Sam. 15h30 — trois options qui se répondent.</b> « Management algorithmique » et « Sondages et médias » partagent une même logique de démystification technique ; le « réarmement démographique » est le seul créneau féministe de ton après-midi et complète directement ta conférence de 13h30 (Equipop est sur les deux). Le plus outillant pour 2027 : les sondages. Le plus cohérent avec ta journée : la natalité.</li>
+  <li><b>Sam. 17h30 — quatre options, le créneau le plus embouteillé.</b> L'amphi économique est le plus utile pour argumenter concrètement ; Vuillard le plus beau ; Mami Watta le plus singulier — <b>mais elle remonte sur scène à 22h30</b>, donc tu ne la perds pas complètement en choisissant autre chose. L'IA d'intérêt général fait doublon partiel avec ton créneau de 15h30 si tu y vas. Recommandation : <b>amphi économique</b>, puis dédicace de Vuillard à 19h au Village du livre pour rattraper l'auteur.</li>
+  <li><b>Sam. 20h30 — film ou concert ?</b> Sors de « Mauvaise étoile » vers 22h15 : film vu en entier, fin du débat sacrifiée, et tu attrapes le cœur de la performance Habibitch X Mami Watta.</li></ul>`;
+  board.appendChild(arb);
+}
+
+function render(){
+  if(day==="sel"){renderFiches();
+    document.getElementById("count").textContent=FICHES.length+" fiches de préparation";
+    const mine=[...picked].map(k=>E.find(e=>key(e)===k)).filter(Boolean);
+    document.getElementById("nsel").textContent=mine.length;
+    document.getElementById("sellist").textContent=mine.length?mine.map(e=>({jeu:"Jeu",ven:"Ven",sam:"Sam",dim:"Dim"}[e.d])+" "+e.t+" — "+e.ti).join("  |  "):"Aucun événement retenu.";
+    window.__mine=mine;return;}
+  const board=document.getElementById("board");board.innerHTML="";
+  const all=E.filter(e=>e.d===day);
+  const vis=all.filter(match);
+  document.getElementById("count").textContent=vis.length+" / "+all.length+" événements affichés";
+
+  SLOTS[day].forEach(s=>{
+    const evs=vis.filter(e=>e.s===s);
+    if(!evs.length)return;
+    const sec=document.createElement("section");sec.className="slot";
+    const bar=document.createElement("div");
+    bar.className="slotbar"+(s==="Soirée"?" soir":"");
+    bar.textContent=s==="Soirée"?"Soirée":s;
+    sec.appendChild(bar);
+
+    if(view==="grid"){
+      const used=VENUES.filter(v=>evs.some(e=>e.l===v));
+      const sc=document.createElement("div");sc.className="scroller";
+      const tb=document.createElement("table");tb.style.setProperty("--cols",used.length);
+      tb.innerHTML="<thead><tr>"+used.map(v=>'<th class="venue">'+SHORT[v]+'</th>').join("")+"</tr></thead>";
+      const tr=document.createElement("tr");
+      used.forEach(v=>{const td=document.createElement("td");evs.filter(e=>e.l===v).forEach(e=>td.appendChild(card(e,false)));tr.appendChild(td);});
+      const tbody=document.createElement("tbody");tbody.appendChild(tr);tb.appendChild(tbody);
+      sc.appendChild(tb);sec.appendChild(sc);
+    }else{
+      const g=document.createElement("div");g.className="slotgrid";
+      evs.forEach(e=>g.appendChild(card(e,true)));
+      const w=document.createElement("div");w.className="list";w.appendChild(g);sec.appendChild(w);
+    }
+    board.appendChild(sec);
+  });
+
+  if(!vis.length){const d=document.createElement("div");d.className="empty";d.textContent="Aucun événement ne correspond à ces filtres. Retirez un filtre ou videz la recherche.";board.appendChild(d);}
+
+  const c=document.createElement("div");c.className="continu";
+  c.innerHTML="<h3>En continu ce jour-là</h3><ul>"+CONTINU[day].map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+  board.appendChild(c);
+
+  // sélection
+  const mine=[...picked].map(k=>E.find(e=>key(e)===k)).filter(Boolean)
+    .sort((a,b)=>(["jeu","ven","sam","dim"].indexOf(a.d)-["jeu","ven","sam","dim"].indexOf(b.d))||(SLOTSTART[a.s]-SLOTSTART[b.s]));
+  document.getElementById("nsel").textContent=mine.length;
+  document.getElementById("sellist").textContent=mine.length?mine.map(e=>({jeu:"Jeu",ven:"Ven",sam:"Sam",dim:"Dim"}[e.d])+" "+e.t+" — "+e.ti+" ("+SHORT[e.l]+")").join("  |  "):"Aucun événement retenu pour l'instant.";
+  window.__mine=mine;
+}
+document.getElementById("clear").onclick=()=>{picked.clear();render();};
+document.getElementById("copy").onclick=async()=>{
+  const txt=(window.__mine||[]).map(e=>({jeu:"Jeudi 20",ven:"Vendredi 21",sam:"Samedi 22",dim:"Dimanche 23"}[e.d])+" · "+e.t+" · "+e.l+"\n   "+e.ti+"\n   "+e.p).join("\n\n")||"Sélection vide";
+  try{await navigator.clipboard.writeText(txt);document.getElementById("copy").textContent="Copié ✓";setTimeout(()=>document.getElementById("copy").textContent="Copier",1600);}
+  catch(err){document.getElementById("copy").textContent="Copie refusée";setTimeout(()=>document.getElementById("copy").textContent="Copier",1600);}
+};
+render();
+</script>
+</body>
+</html>
